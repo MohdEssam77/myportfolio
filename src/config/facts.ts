@@ -36,6 +36,13 @@ export const FACTS: Fact[] = [
   },
   {
     kind: "Project",
+    title: "Abdoh",
+    text: "A voice assistant for Windows: say “Hey Abdoh” and it runs your commands, handles timers and music, and asks Claude about the rest. Speech recognition runs offline.",
+    ref: "Abdoh (Voice Assistant)",
+    section: "#projects",
+  },
+  {
+    kind: "Project",
     title: "MetalPulse",
     text: "A real-time precious-metals dashboard with live spot prices, ETF tracking, price alerts, market news and an AI analyst you can chat with.",
     ref: "MetalPulse",

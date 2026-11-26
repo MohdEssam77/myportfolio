@@ -67,6 +67,13 @@ export const SITE_CONTENT: SiteContent = {
   ],
   projects: [
     {
+      name: "Abdoh (Voice Assistant)",
+      summary: "Voice-first personal assistant for Windows. Say “Hey Abdoh” to run your own commands, set timers or play music, with offline speech recognition and Claude for everything else.",
+      linkPreview: "https://mohdessam77.github.io/abdoh_the_assistant/",
+      linkSource: "https://github.com/MohdEssam77/abdoh_the_assistant",
+      image: "/abdoh.png",
+    },
+    {
       name: "MetalPulse",
       summary: "Real-time precious metals dashboard with live spot prices, ETF tracking, price alerts, market news, and an AI-powered market analyst chat.",
       linkPreview: "https://metalpulse-production-941e.up.railway.app/",
