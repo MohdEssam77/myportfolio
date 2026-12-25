@@ -1,0 +1,94 @@
+---
+import type { ExperienceProps } from "@types";
+import Painted from "./Painted.astro";
+
+interface Props {
+  experience: ExperienceProps[];
+}
+
+const { experience } = Astro.props;
+---
+
+<section id="experience" class="wrap pt-[16svh] pb-[10svh]">
+  <Painted text="Experience" />
+  <ol class="mt-[14svh] grid gap-[18svh]">
+    {
+      experience.map(({ company, position, startDate, endDate, summary }, i) => (
+        <li class="relative grid gap-x-8 md:grid-cols-12">
+          <div class="lane" aria-hidden="true">
+            <i class="cone" data-cone />
+            <i class:list={["touch", i % 2 ? "is-right" : "is-left"]} data-ball data-r="0.8" data-r-tall="0.62" />
+          </div>
+          <div class="max-md:pl-[21vw] md:col-span-7 md:col-start-6 lg:col-start-5">
+            <h3 class="text-[clamp(1.75rem,3.3vw,3.25rem)] leading-[1.02] font-extrabold text-balance [font-stretch:82%]">
+              {position}
+            </h3>
+            <p class="mt-3 text-lg font-semibold md:text-xl">
+              {company}
+              <span class="block opacity-80 md:inline">
+                <span class="max-md:hidden">· </span>
+                {startDate.trim()} to {endDate.trim().toLowerCase() === "present" ? "now" : endDate.trim()}
+              </span>
+            </p>
+            <ul class="mt-6 grid max-w-[62ch] gap-3">
+              {[summary].flat().map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  <i class="leave" data-ball data-r="0.8"></i>
+</section>
+
+<style>
+  .lane {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 15vw;
+    --gap: 7.5vw;
+  }
+
+  .cone,
+  .touch {
+    position: absolute;
+    top: 3.5rem;
+    left: 50%;
+  }
+
+  .is-left {
+    margin-left: calc(-1 * var(--gap));
+  }
+
+  .is-right {
+    margin-left: var(--gap);
+  }
+
+  .leave {
+    position: absolute;
+    left: 14%;
+    bottom: 8svh;
+  }
+
+  /* The training cone, for when the 3D one isn't there. */
+  .cone::before {
+    content: "";
+    position: absolute;
+    inset: -0.9rem;
+    border: 0.55rem solid var(--color-gold);
+    border-radius: 50%;
+  }
+
+  :global(.run) .cone::before {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .lane {
+      width: 33.333%;
+      --gap: min(9vw, 9rem);
+    }
+  }
+</style>
