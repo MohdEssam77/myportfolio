@@ -146,8 +146,9 @@ export const createDirector = (stage: Stage, hero: CameraPose) => {
   stage.onFrame((dt) => {
     const next = aim();
     if (stage.still) {
-      // Reduced motion: the camera stays put, only the light steps back.
-      stage.scene.camera = { ...hero, dim: next.pose.dim };
+      // Reduced motion: the camera stays put, the light steps back
+      // far enough for the text that scrolls over the same picture.
+      stage.scene.camera = { ...hero, dim: 0.16 + 0.84 * next.hero };
     } else {
       const follow = 1 - Math.exp(-dt * 9);
       current = mix(current, next.pose, stage.paused ? 1 : follow);

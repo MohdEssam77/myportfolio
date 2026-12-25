@@ -30,6 +30,21 @@ const lights = ["tl", "tr", "bl", "br"];
   <div class="stadium-grain absolute inset-0"></div>
 </div>
 
+<button
+  type="button"
+  class="stadium-pause fixed right-4 bottom-4 z-40 size-10 place-items-center rounded-full border border-chalk/15 bg-pitch/90 text-chalk/80 transition-colors hover:border-floodlight/60 hover:text-floodlight"
+  aria-label="Pause the stadium"
+  data-stadium-pause
+  hidden
+>
+  <svg class="icon-pause" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"
+    ><path d="M2 1h3v10H2zM7 1h3v10H7z"></path></svg
+  >
+  <svg class="icon-play" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"
+    ><path d="M2.5 1l8 5-8 5z"></path></svg
+  >
+</button>
+
 <script>
   import { initStadium } from "@lib/stadium";
   import { settleStadium } from "@lib/stadium/ready";
@@ -140,6 +155,19 @@ const lights = ["tl", "tr", "bl", "br"];
 
   :global(html.stadium-on) .stadium-scrim {
     opacity: var(--hero-shade, 1);
+  }
+
+  .stadium-pause:not([hidden]) {
+    display: grid;
+  }
+
+  .stadium-pause[data-paused="true"] .icon-pause,
+  .stadium-pause:not([data-paused="true"]) .icon-play {
+    display: none;
+  }
+
+  :global(html.intro) .stadium-pause {
+    opacity: 0;
   }
 
   /* The canvas brings its own lights and grass. */

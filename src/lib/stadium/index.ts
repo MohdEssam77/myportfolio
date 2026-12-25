@@ -3,6 +3,7 @@ import { createCrowd } from "./crowd";
 import { createDirector } from "./director";
 import { createHeadline } from "./headline";
 import { createMatch } from "./match";
+import { createPause } from "./pause";
 import { createProgramme } from "./programme";
 import { settleStadium } from "./ready";
 import { createStage } from "./stage";
@@ -29,11 +30,20 @@ export const initStadium = async (canvas: HTMLCanvasElement) => {
 
   // The floodlights follow the page's own light switch (see kickoff.ts).
   const html = document.documentElement;
-  const lightsOn = () => (html.dataset.lights === "off" ? 0 : 1);
+  let torches = false; // the VAR's `lights` command
+  const lightsOn = () => (torches || html.dataset.lights === "off" ? 0 : 1);
+  document.addEventListener("matchday:lights", () => {
+    torches = !torches;
+    stage.redraw();
+  });
   stage.scene.lights = lightsOn();
   stage.onFrame((dt) => {
     const { scene } = stage;
     const target = lightsOn();
+    if (stage.still || stage.paused) {
+      scene.lights = target;
+      return;
+    }
     // Off at once, on with the glow of warming lamps.
     scene.lights +=
       (target - scene.lights) * (1 - Math.exp(-dt * (target ? 14 : 40)));
@@ -53,5 +63,6 @@ export const initStadium = async (canvas: HTMLCanvasElement) => {
     );
   }
   html.classList.add("stadium-on");
+  createPause(stage);
   settleStadium(true);
 };

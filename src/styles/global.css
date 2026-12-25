@@ -105,6 +105,21 @@ html.stadium-on.intro :is(#main, #scoreboard, #full-time) {
   transition: none;
 }
 
+/* The pause button stops whatever would otherwise never stop. */
+html.motion-paused
+  :is(
+    .player-card,
+    .ball,
+    .live-dot,
+    .live-pulse,
+    .sound-bars span,
+    .shirt-sway,
+    .marker-dot
+  ),
+html.motion-paused .marker-dot::after {
+  animation-play-state: paused !important;
+}
+
 /* Kick-off buttons */
 .btn-kick {
   position: relative;
