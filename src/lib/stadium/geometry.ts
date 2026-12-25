@@ -113,15 +113,25 @@ export const around = (s: number, d: number) => {
 // Columns the tifo picture covers: the main stand and both its corners.
 export const TIFO_COLS = 512;
 
-export const FAN_FLOATS = 9;
+/** A slice of the bowl whose seats lie together in the buffer. */
+export interface Block {
+  first: number;
+  count: number;
+  /** Seats that hold the tifo. They come first and are always drawn. */
+  tifo: number;
+  center: [number, number, number];
+  radius: number;
+}
+
+const BLOCKS = 28;
 
 // One entry per seat: position, facing (its length is the seat's width), tifo
-// column/row, a random seed and
-// how far round the bowl it is (0..1). Seats of the main stand come first,
-// so slower devices can simply draw fewer.
+// column/row, a random seed and how far round the bowl it is (0..1). Sorted
+// into blocks, so that whatever is out of the picture can be skipped, and
+// shuffled inside them, so that a slow device can leave some seats empty.
 export const buildFans = (spacing: number) => {
-  const main: number[] = [];
-  const rest: number[] = [];
+  const main: number[][][] = Array.from({ length: BLOCKS }, () => []);
+  const rest: number[][][] = Array.from({ length: BLOCKS }, () => []);
   // Mulberry32: the same crowd turns up for every visit.
   let state = 17;
   const random = () => {
@@ -144,7 +154,9 @@ export const buildFans = (spacing: number) => {
       const aisle = !isMain && Math.abs(((s % 13) + 13) % 13) < 1.1;
       if (!aisle) {
         const jitter = isMain ? 0 : (random() - 0.5) * 0.2;
-        (isMain ? main : rest).push(
+        const along = s / PERIMETER + 0.5;
+        const block = Math.min(BLOCKS - 1, Math.floor(along * BLOCKS));
+        (isMain ? main : rest)[block].push([
           p.x + (p.nz !== 0 ? jitter : 0),
           y,
           p.z + (p.nx !== 0 ? jitter : 0),
@@ -153,8 +165,8 @@ export const buildFans = (spacing: number) => {
           col,
           row,
           random(),
-          s / PERIMETER + 0.5,
-        );
+          along,
+        ]);
       }
       // In the corners the outer rows are longer, so they seat more.
       const onCorner = p.nx !== 0 && p.nz !== 0;
@@ -162,14 +174,33 @@ export const buildFans = (spacing: number) => {
       s += width * stretch;
     }
   }
-  const data = new Float32Array(main.length + rest.length);
-  data.set(main);
-  data.set(rest, main.length);
-  return {
-    data,
-    count: data.length / FAN_FLOATS,
-    mainCount: main.length / FAN_FLOATS,
-  };
+
+  let first = 0;
+  const blocks = main.map((tifo, i): Block => {
+    const others = rest[i];
+    for (let k = others.length - 1; k > 0; k--) {
+      const other = Math.floor(random() * (k + 1));
+      [others[k], others[other]] = [others[other], others[k]];
+    }
+    const seats = (main[i] = [...tifo, ...others]);
+    const box = [0, 1, 2].map((axis) => {
+      const values = seats.map((seat) => seat[axis]);
+      return [Math.min(...values), Math.max(...values)];
+    });
+    const block: Block = {
+      first,
+      count: seats.length,
+      tifo: tifo.length,
+      center: [0, 1, 2].map(
+        (a) => (box[a][0] + box[a][1]) / 2,
+      ) as Block["center"],
+      // Room for raised arms, cards and camera flashes.
+      radius: Math.hypot(...box.map(([from, to]) => (to - from) / 2)) + 3,
+    };
+    first += seats.length;
+    return block;
+  });
+  return { data: new Float32Array(main.flat(2)), blocks };
 };
 
 // What a stretch of the bowl is made of; the shader paints each differently.

@@ -23,8 +23,16 @@ export interface Stage {
   paused: boolean;
 }
 
-// Pixel density steps, best first. A device that can't keep up moves down.
-const RATIOS = [1.5, 1.25, 1, 0.8, 0.65];
+// Best first; a device that can't keep up moves down. `seats` is how full
+// the ground is outside the tifo, `every` skips frames of the stadium so
+// that the page itself still scrolls smoothly.
+const LEVELS = [
+  { ratio: 1.5, seats: 1, every: 1 },
+  { ratio: 1.25, seats: 1, every: 1 },
+  { ratio: 1, seats: 0.7, every: 1 },
+  { ratio: 0.8, seats: 0.45, every: 1 },
+  { ratio: 0.65, seats: 0.3, every: 2 },
+];
 
 export const createStage = (
   canvas: HTMLCanvasElement,
@@ -39,14 +47,15 @@ export const createStage = (
   const frameHooks: ((dt: number) => void)[] = [];
   const resizeHooks: (() => void)[] = [];
 
-  let step = compact ? 1 : 0;
+  let level = compact ? 1 : 0;
   const applySize = () => {
+    engine.setAttendance(LEVELS[level].seats);
     // clientWidth/Height: on phones the canvas keeps its size while the
     // address bar slides in and out.
     engine.resize(
       canvas.clientWidth,
       canvas.clientHeight,
-      Math.min(devicePixelRatio, RATIOS[step]),
+      Math.min(devicePixelRatio, LEVELS[level].ratio),
     );
   };
   applySize();
@@ -90,7 +99,10 @@ export const createStage = (
     return stage;
   }
 
-  // Frame times, averaged over a second or so, decide the pixel density.
+  // Frame times, averaged over a second or so, decide the level.
+  // The first seconds don't count: the page is still loading.
+  const LOADING_MS = 2500;
+  let started = 0;
   let last = 0;
   let slow = 0;
   let measured = 0;
@@ -100,18 +112,20 @@ export const createStage = (
     if (++measured < 50) return;
     const average = slow / measured;
     slow = measured = 0;
-    if (average > 24 && step < RATIOS.length - 1) {
-      step++;
+    if (average > 24 && level < LEVELS.length - 1) {
+      level++;
       applySize();
     }
   };
 
+  let frames = 0;
   const frame = (now: number) => {
     requestAnimationFrame(frame);
+    if (frames++ % LEVELS[level].every) return;
     const ms = now - last;
     last = now;
     if (document.hidden) return;
-    watchSpeed(ms);
+    if (now - started > LOADING_MS) watchSpeed(ms);
     const dt = Math.min(0.05, ms / 1000);
     if (!stage.paused) scene.time += dt;
     frameHooks.forEach((hook) => hook(stage.paused ? 0 : dt));
@@ -124,7 +138,7 @@ export const createStage = (
     engine.draw(scene);
   };
   requestAnimationFrame((now) => {
-    last = now;
+    started = last = now;
     requestAnimationFrame(frame);
   });
   return stage;

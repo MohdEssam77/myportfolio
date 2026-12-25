@@ -14,6 +14,7 @@ import {
 import { createMesh, createProgram, createTexture, type GL } from "./gl";
 import {
   basisFor,
+  inView,
   lerp,
   multiply,
   perspective,
@@ -222,10 +223,32 @@ export const createEngine = (
   gl.enable(gl.DEPTH_TEST);
 
   let aspect = 1;
+  let attendance = 1;
+
+  // The blocks in the picture, neighbours in one go. The tifo's seats are
+  // always taken; the others as far as the device can keep up.
+  const drawCrowd = (viewProj: Float32Array) => {
+    let first = 0;
+    let count = 0;
+    const flush = () => {
+      if (!count) return;
+      fanProgram.setUint("uFirst", first);
+      fanMesh.draw(count, first);
+      count = 0;
+    };
+    for (const block of fans.blocks) {
+      if (!inView(viewProj, block.center, block.radius)) continue;
+      if (first + count !== block.first) flush();
+      if (!count) first = block.first;
+      count += Math.round(block.tifo + (block.count - block.tifo) * attendance);
+    }
+    flush();
+  };
 
   return {
     gl,
-    capacity: fans.count,
+    /** How many of the seats outside the tifo are taken, 0..1. */
+    setAttendance: (share: number) => (attendance = share),
     resize: (width: number, height: number, ratio: number) => {
       canvas.width = Math.max(1, Math.round(width * ratio));
       canvas.height = Math.max(1, Math.round(height * ratio));
@@ -318,7 +341,7 @@ export const createEngine = (
       fanProgram.setUint("uTick", Math.floor(scene.time * 9));
       fanProgram.set("uFlip", scene.flip);
       fanProgram.set("uFlipFrom", scene.flipFrom);
-      fanMesh.draw();
+      drawCrowd(viewProj);
 
       spriteProgram.use();
       spriteProgram.set("uRight", ...basis.right);

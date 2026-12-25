@@ -32,6 +32,7 @@ export const FAN_VERT = /* glsl */ `#version 300 es
   uniform float uWaveOn;
   uniform float uRoar;      // 0..1, a goal has just gone in
   uniform uint uTick;
+  uniform uint uFirst;      // where this block starts in the crowd
   uniform float uFlash;     // chance of a camera flash, per fan and tick
   uniform float uFlip;      // seconds since the last tifo change
   uniform float uFlipFrom;  // column the change spreads from
@@ -52,7 +53,7 @@ export const FAN_VERT = /* glsl */ `#version 300 es
   }
 
   void main() {
-    uint id = uint(gl_InstanceID);
+    uint id = uint(gl_InstanceID) + uFirst;
     float seat = length(aFacing);
     vec2 facing = aFacing / seat;
 

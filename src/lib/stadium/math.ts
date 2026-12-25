@@ -86,3 +86,19 @@ export const viewMatrix = (eye: Vec3, { right, up, back }: Basis): Mat4 => {
     -dot(right), -dot(up), -dot(back), 1,
   ]);
 };
+
+/** Could a sphere be in the picture? Tests the sides of the view, not near/far. */
+export const inView = (m: Float32Array, [x, y, z]: Vec3, radius: number) => {
+  const row = (i: number) => [m[i], m[4 + i], m[8 + i], m[12 + i]];
+  const w = row(3);
+  for (const axis of [0, 1]) {
+    const side = row(axis);
+    for (const sign of [1, -1]) {
+      const [a, b, c, d] = w.map((v, i) => v + sign * side[i]);
+      if (a * x + b * y + c * z + d < -radius * Math.hypot(a, b, c))
+        return false;
+    }
+  }
+  // Behind the camera.
+  return w[0] * x + w[1] * y + w[2] * z + w[3] > -radius;
+};

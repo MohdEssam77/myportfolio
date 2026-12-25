@@ -53,10 +53,8 @@ export const createProgram = (
   };
 };
 
-// A quad as two triangles: x from -0.5 to 0.5, y from 0 (the feet) to 1.
-const QUAD = new Float32Array([
-  -0.5, 0, 0.5, 0, -0.5, 1, -0.5, 1, 0.5, 0, 0.5, 1,
-]);
+// A quad as a strip: x from -0.5 to 0.5, y from 0 (the feet) to 1.
+const QUAD = new Float32Array([-0.5, 0, 0.5, 0, -0.5, 1, 0.5, 1]);
 
 interface Layout {
   location: number;
@@ -87,26 +85,39 @@ export const createMesh = (
     dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW,
   );
   const stride = layout.reduce((sum, l) => sum + l.size, 0);
-  let offset = 0;
-  for (const { location, size } of layout) {
+  // Where the records are read from; WebGL2 can't start an instanced draw
+  // anywhere but at the beginning.
+  let start = 0;
+  const readFrom = (first: number) => {
+    start = first;
+    let offset = first * stride;
+    for (const { location, size } of layout) {
+      gl.vertexAttribPointer(
+        location,
+        size,
+        gl.FLOAT,
+        false,
+        stride * 4,
+        offset * 4,
+      );
+      offset += size;
+    }
+  };
+  readFrom(0);
+  for (const { location } of layout) {
     gl.enableVertexAttribArray(location);
-    gl.vertexAttribPointer(
-      location,
-      size,
-      gl.FLOAT,
-      false,
-      stride * 4,
-      offset * 4,
-    );
     if (instanced) gl.vertexAttribDivisor(location, 1);
-    offset += size;
   }
   gl.bindVertexArray(null);
   const records = data.length / stride;
   return {
-    draw: (count = records) => {
+    draw: (count = records, first = 0) => {
       gl.bindVertexArray(vao);
-      if (instanced) gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, count);
+      if (instanced && first !== start) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        readFrom(first);
+      }
+      if (instanced) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
       else gl.drawArrays(gl.TRIANGLES, 0, count);
     },
     update: (next: Float32Array) => {
