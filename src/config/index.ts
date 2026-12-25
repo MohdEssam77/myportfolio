@@ -38,7 +38,7 @@ export const SITE_CONTENT: SiteContent = {
       endDate: "Present",
       summary: [
         "Developing user-facing UI features and backend automation for application.",
-        "Designining and implementing backend APIs and data workflows supporting intelligent automation.",
+        "Designing and implementing backend APIs and data workflows supporting intelligent automation.",
         "Delivering scalable, production-ready improvements in an agile engineering environment.",
       ],
     },
@@ -59,9 +59,9 @@ export const SITE_CONTENT: SiteContent = {
       startDate: "August, 2025",
       endDate: "October, 2025",
       summary: [
-        "Built SaarValley, a full simulation platform modeling farming workflows end-to-end (environment, animals,machines, harvesting, incidents).",
+        "Built SaarValley, a full simulation platform modeling farming workflows end-to-end (environment, animals, machines, harvesting, incidents).",
         "Owned the software lifecycle: requirements, system design, implementation and testing",
-        "Collaborated in a team of 6-7 setting with structured development practices and validation of simulation behavior."
+        "Collaborated in a team of 6-7 setting with structured development practices and validation of simulation behavior.",
       ],
     },
   ],
