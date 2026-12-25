@@ -74,6 +74,13 @@ export const SITE_CONTENT: SiteContent = {
       image: "/abdoh.png",
     },
     {
+      name: "Codoh (Coding Agents App)",
+      summary: "Desktop app that puts real coding agents (Claude Code, Codex, Antigravity, OpenCode) on one team: one model plans, another reviews, a third implements, with every step, diff and command shown. Links up with Abdoh when both run.",
+      linkPreview: "https://mohdessam77.github.io/abdoh_the_assistant/codoh/",
+      linkSource: "https://github.com/MohdEssam77/abdoh_the_assistant",
+      image: "/codoh.png",
+    },
+    {
       name: "MetalPulse",
       summary: "Real-time precious metals dashboard with live spot prices, ETF tracking, price alerts, market news, and an AI-powered market analyst chat.",
       linkPreview: "https://metalpulse-production-941e.up.railway.app/",
