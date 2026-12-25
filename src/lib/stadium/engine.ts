@@ -109,18 +109,7 @@ export const cameraMatrices = (pose: CameraPose, aspect: number) => {
   return { basis, viewProj: multiply(projection, viewMatrix(pose.eye, basis)) };
 };
 
-export const createEngine = (
-  canvas: HTMLCanvasElement,
-  { spacing }: { spacing: number },
-) => {
-  const gl = canvas.getContext("webgl2", {
-    alpha: false,
-    antialias: true,
-    powerPreference: "high-performance",
-    failIfMajorPerformanceCaveat: true,
-  }) as GL | null;
-  if (!gl) return null;
-
+const build = (gl: GL, canvas: HTMLCanvasElement, spacing: number) => {
   const fanProgram = createProgram(gl, FAN_VERT, FAN_FRAG);
   const bowlProgram = createProgram(gl, BOWL_VERT, BOWL_FRAG);
   const pitchProgram = createProgram(gl, PITCH_VERT, PITCH_FRAG);
@@ -246,7 +235,6 @@ export const createEngine = (
   };
 
   return {
-    gl,
     /** How many of the seats outside the tifo are taken, 0..1. */
     setAttendance: (share: number) => (attendance = share),
     resize: (width: number, height: number, ratio: number) => {
@@ -360,6 +348,46 @@ export const createEngine = (
       glowProgram.set("uFlare", scene.flare);
       glowMesh.draw();
       gl.depthMask(true);
+    },
+  };
+};
+
+export const createEngine = (
+  canvas: HTMLCanvasElement,
+  { spacing }: { spacing: number },
+) => {
+  const gl = canvas.getContext("webgl2", {
+    alpha: false,
+    antialias: true,
+    powerPreference: "high-performance",
+    failIfMajorPerformanceCaveat: true,
+  }) as GL | null;
+  if (!gl) return null;
+
+  let live = build(gl, canvas, spacing);
+  type Live = typeof live;
+  // The last of everything the engine was told, for `rebuild`.
+  let size: Parameters<Live["resize"]> | null = null;
+  let seats = 1;
+  let ticker = "";
+  let tifo: Uint8Array | null = null;
+
+  return {
+    gl,
+    aspect: () => live.aspect(),
+    draw: (scene: Scene) => live.draw(scene),
+    resize: (...next: Parameters<Live["resize"]>) =>
+      live.resize(...(size = next)),
+    setAttendance: (share: number) => live.setAttendance((seats = share)),
+    setTicker: (text: string) => live.setTicker((ticker = text)),
+    setTifo: (pixels: Uint8Array) => live.setTifo((tifo = pixels)),
+    /** Phones take the context from tabs in the background; start again. */
+    rebuild: () => {
+      live = build(gl, canvas, spacing);
+      if (size) live.resize(...size);
+      live.setAttendance(seats);
+      if (ticker) live.setTicker(ticker);
+      if (tifo) live.setTifo(tifo);
     },
   };
 };

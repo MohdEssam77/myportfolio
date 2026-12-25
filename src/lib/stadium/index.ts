@@ -64,5 +64,16 @@ export const initStadium = async (canvas: HTMLCanvasElement) => {
   }
   html.classList.add("stadium-on");
   createPause(stage);
+
+  // Without a picture the page needs its own heading and background back.
+  canvas.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault(); // asks the browser to restore it
+    html.classList.remove("stadium-on");
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    stage.engine.rebuild();
+    stage.redraw();
+    html.classList.add("stadium-on");
+  });
   settleStadium(true);
 };
