@@ -24,6 +24,13 @@ const ogImgUrl = socialImage ? new URL(socialImage, canonicalURL).href : null;
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      // "run" switches on the scroll-driven layout. Without it (no JavaScript,
+      // reduced motion, no WebGL 2) the page is flat, short and complete.
+      if (window.WebGL2RenderingContext && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("run");
+      }
+    </script>
 
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -45,8 +52,10 @@ const ogImgUrl = socialImage ? new URL(socialImage, canonicalURL).href : null;
 
     <script>
       import { initAutoplayVideos, initSmoothScroll } from "@lib/motion";
+      import { run } from "@lib/run";
       initSmoothScroll();
       initAutoplayVideos();
+      void run();
     </script>
   </body>
 </html>
