@@ -18,7 +18,7 @@ export interface Stage {
   /** Called before every frame with the seconds since the last one. */
   onFrame: (hook: (dt: number) => void) => void;
   onResize: (hook: () => void) => void;
-  /** Draw a new still picture (only needed under reduced motion). */
+  /** Draw a new still picture (needed under reduced motion or paused). */
   redraw: () => void;
   paused: boolean;
 }
@@ -52,7 +52,9 @@ export const createStage = (
   applySize();
 
   let queued = false;
+  let drawn = ""; // what a paused picture was last drawn from
   const redraw = () => {
+    drawn = "";
     if (!still || queued) return;
     queued = true;
     requestAnimationFrame(() => {
@@ -113,6 +115,12 @@ export const createStage = (
     const dt = Math.min(0.05, ms / 1000);
     if (!stage.paused) scene.time += dt;
     frameHooks.forEach((hook) => hook(stage.paused ? 0 : dt));
+    if (stage.paused) {
+      // Nothing to draw until the camera or the lights change.
+      const next = JSON.stringify([scene.camera, scene.lights]);
+      if (next === drawn) return;
+      drawn = next;
+    } else drawn = "";
     engine.draw(scene);
   };
   requestAnimationFrame((now) => {

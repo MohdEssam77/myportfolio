@@ -142,7 +142,9 @@ export const createHeadline = async (
     place();
     raise(false);
   });
-  stage.onFrame((dt) => (scene.flip += stage.paused ? 99 : dt));
+  stage.onFrame((dt) => {
+    scene.flip = stage.paused ? 99 : scene.flip + dt;
+  });
 
   // The kick-off starts with every card down; they go up with the lights.
   const inTheDark = () => root.classList.contains("intro");
