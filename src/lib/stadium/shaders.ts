@@ -90,7 +90,7 @@ export const FAN_VERT = /* glsl */ `#version 300 es
 
     vec2 size = mix(vec2(seat * 0.92, 1.15), vec2(seat, 0.98), up);
     size.y *= mix(1.0, max(open, 0.06), up);
-    float lift = rise * mix(0.75, 0.35, up);
+    float lift = rise * mix(1.05, 0.55, up);
     if (flash > 0.5) size = vec2(2.6);
     else if (torch > 0.5) size = vec2(0.85);
 
@@ -114,7 +114,10 @@ export const FAN_VERT = /* glsl */ `#version 300 es
     vSkin = mix(vec3(0.72, 0.52, 0.40), vec3(0.28, 0.17, 0.11), fract(aSeed * 29.1));
     // The stand gets darker towards the back row, under the roof.
     float shade = mix(1.0, 0.55, smoothstep(12.0, 34.0, aPos.y)) * (0.75 + 0.4 * fract(aSeed * 3.1));
+    // Whoever stands up comes into the light.
+    shade *= 1.0 + 1.3 * max(wave, cursor);
     vShirt *= shade; vSkin *= shade;
+    vCard.rgb *= 1.0 + 0.5 * max(wave, cursor * 0.6);
 
     vDist = distance(uEye, p);
     gl_Position = uViewProj * vec4(p, 1.0);
