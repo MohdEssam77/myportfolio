@@ -1,0 +1,30 @@
+---
+interface Props {
+  tech?: string[];
+  /** Show only the first few, with the rest as a count. */
+  max?: number;
+  class?: string;
+}
+
+const { tech = [], max = Infinity, class: className } = Astro.props;
+const rest = tech.length - max;
+---
+
+{
+  tech.length > 0 && (
+    <ul
+      class:list={[
+        "flex flex-wrap gap-1.5 font-mono text-[11px] leading-none text-chalk/80",
+        className,
+      ]}
+      aria-label="Built with"
+    >
+      {tech.slice(0, max).map((name) => (
+        <li class="rounded bg-chalk/8 px-2 py-1.5" data-tech={name}>
+          {name}
+        </li>
+      ))}
+      {rest > 0 && <li class="px-1 py-1.5 text-muted">+{rest}</li>}
+    </ul>
+  )
+}

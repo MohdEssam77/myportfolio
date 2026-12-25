@@ -72,6 +72,7 @@ export const SITE_CONTENT: SiteContent = {
       linkPreview: "https://mohdessam77.github.io/abdoh_the_assistant/",
       linkSource: "https://github.com/MohdEssam77/abdoh_the_assistant",
       image: "/abdoh.png",
+      tech: ["Python", "JavaScript", "Claude", "Speech recognition", "ONNX Runtime", "MCP", "GitHub Actions"],
     },
     {
       name: "Codoh (Coding Agents App)",
@@ -79,6 +80,7 @@ export const SITE_CONTENT: SiteContent = {
       linkPreview: "https://mohdessam77.github.io/abdoh_the_assistant/codoh/",
       linkSource: "https://github.com/MohdEssam77/abdoh_the_assistant",
       image: "/codoh.png",
+      tech: ["Python", "JavaScript", "Claude", "LLM agents", "OpenRouter"],
     },
     {
       name: "MetalPulse",
@@ -86,6 +88,7 @@ export const SITE_CONTENT: SiteContent = {
       linkPreview: "https://metalpulse-production-941e.up.railway.app/",
       linkSource: "https://github.com/MohdEssam77/MetalPulse",
       image: "/metalPulse.gif",
+      tech: ["TypeScript", "React", "Node.js", "Supabase", "PostgreSQL", "Gemini", "Tailwind CSS", "Docker"],
     },
     {
       name: "InkedIn",
@@ -93,6 +96,7 @@ export const SITE_CONTENT: SiteContent = {
       linkPreview: "https://inkedin-gamma.vercel.app/",
       linkSource: "https://github.com/MohdEssam77/Inkedin",
       image: "/inkedin.png",
+      tech: ["TypeScript", "React", "Tailwind CSS", "Framer Motion", "Gemini"],
     },
     {
       name: "SwissInsight",
@@ -100,36 +104,42 @@ export const SITE_CONTENT: SiteContent = {
       linkPreview: "https://innosuisse-startupticker-dp5myu4aawkhwuopq74ev9.streamlit.app/",
       linkSource: "https://github.com/MohdEssam77/innosuisse-startupticker",
       image: "/swiss.png",
+      tech: ["Python", "SPARQL", "Knowledge graphs", "Gemini", "Streamlit", "Web scraping"],
     },
     {
       name: "DreamTransport",
       summary: "Optimizing Neumarkt's bus network through data-driven performance and mathematical modeling.",
       linkSource: "https://github.com/MohdEssam77/DreamTransport",
       image: "/dream_transport.gif",
+      tech: ["Python", "Pandas", "SQLite", "Route optimisation", "Jupyter"],
     },
     {
       name: "Klebl AI (Hackathon Winner)",
       summary: "Used YOLOv11 and Gemini API to analyze construction blueprints, reducing analysis time by 90%",
       linkSource: "https://github.com/MohdEssam77/Klebl-AI",
       image: "/klebl_ai.png",
+      tech: ["Python", "YOLOv11", "Computer vision", "Gemini"],
     },
     {
       name: "UdS OP (Universal Desktop Assistant)",
       summary: "AI assistant capable of code execution, file operations, browsing, and searches.",
       linkSource: "https://github.com/MohdEssam77/UdS_Operator",
       image: "/uds_operator.png",
+      tech: ["Python", "LLM agents", "Browser automation", "Tkinter"],
     },
     {
       name: "VoiceOasis",
       summary: "Hackathon-winning real-time voice enhancement and conversational memory system with speaker recognition, designed under strict latency and privacy constraints.",
       linkSource: "https://github.com/MohdEssam77/Voice_Oasis",
       image: "/voice_oasis.png",
+      tech: ["Python", "PyTorch", "SpeechBrain", "Speech recognition", "Azure AI", "OpenAI", "Flask", "WebSockets"],
     },
     {
       name: "Q-Wordle",
       summary: "Wordle is a game similar to Mastermind. The goal is to guess a word in as few attempts as possible. It also supports Quantum Wordle (putting a quantum twist on the game).",
       linkSource: "https://github.com/MohdEssam77/Q-Wordle",
       image: "/qwordle.jpg",
+      tech: ["C", "Python", "Make"],
     }
   ],
   hackathons: [
