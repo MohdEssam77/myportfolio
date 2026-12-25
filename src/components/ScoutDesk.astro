@@ -1,33 +1,12 @@
 ---
-import type { ExperienceProps, ProjectProps } from "@types";
+import { SITE_CONTENT } from "@config";
 import { squadNumber } from "@ui";
-import { LANGUAGES, RESUME_SKILLS } from "../config/career";
-import { TERMS } from "../config/scouting";
-import type { Dossier } from "@lib/squad/scout";
+import { dossierOf, shortName } from "@lib/squad/dossier";
 
 // "Hiring? Paste the job ad": the pitch picks the projects that fit it.
-interface Props {
-  projects: ProjectProps[];
-  experience: ExperienceProps[];
-}
-
-const { projects, experience } = Astro.props;
-
-// "PersonalClientCare (PCC)" -> "PCC"
-const short = (company: string) => company.match(/\((.+)\)/)?.[1] ?? company;
-const dossier: Dossier = {
-  tech: projects.map((p) => p.tech ?? []),
-  resume: RESUME_SKILLS,
-  languages: LANGUAGES,
-  roles: Object.fromEntries(
-    experience.map((e) => [e.position, short(e.company)]),
-  ),
-};
-for (const { name, role } of TERMS)
-  if (role && !dossier.roles[role])
-    throw new Error(`scouting.ts: "${name}" points to unknown role "${role}"`);
-
-const names = projects.map((p) => p.name.replace(/\s*\(.*\)\s*$/, ""));
+const { projects } = SITE_CONTENT;
+const dossier = dossierOf(SITE_CONTENT);
+const names = projects.map(shortName);
 const numbers = projects.map((_, i) => squadNumber(i));
 
 const samples = [
