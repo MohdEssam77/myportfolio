@@ -170,7 +170,7 @@ export const SITE_CONTENT: SiteContent = {
     {
       name: "SwissHacks",
       location: "Zurich, Switzerland",
-      summary: "Biggest one I've ever attended. Built SwissInsight — an AI-driven startup analytics platform that turns Swiss startup data into insights through natural language.",
+      summary: "Built SwissInsight — an AI-driven startup analytics platform that turns Swiss startup data into insights through natural language.",
       rank: "2nd Place",
       images: ["/swisshacks3.gif", "/swisshacks1.jpeg", "/swisshacks2.jpeg"],
       link: "https://github.com/MohdEssam77/innosuisse-startupticker",
