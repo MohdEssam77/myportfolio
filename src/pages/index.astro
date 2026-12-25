@@ -4,12 +4,14 @@ import Layout from "@layouts/Layout.astro";
 import Hero from "@components/Hero.astro";
 import Experience from "@components/Experience.astro";
 import Projects from "@components/Projects.astro";
+import Hackathons from "@components/Hackathons.astro";
 
-const { hero, experience, projects } = SITE_CONTENT;
+const { hero, experience, projects, hackathons } = SITE_CONTENT;
 ---
 
 <Layout>
   <Hero {...hero} />
   <Experience experience={experience} />
   <Projects projects={projects} />
+  <Hackathons hackathons={hackathons} />
 </Layout>
