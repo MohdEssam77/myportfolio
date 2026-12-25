@@ -1,15 +1,47 @@
 ---
-// Fixed background layers: mowed pitch, floodlights and film grain.
+import { SITE_CONTENT } from "@config";
+import { PLAYER, deriveStats } from "@ui";
+
+// The ground the page is played in. A WebGL stadium (src/lib/stadium) when
+// the device can draw one; otherwise a painted pitch with floodlight glows.
+const { hero, experience, projects } = SITE_CONTENT;
+const { podiums, hackathons } = deriveStats(SITE_CONTENT);
+const newest = projects.slice(0, 2).map((p) => p.name.replace(/\s*\(.*\)\s*$/, ""));
+const ticker = [
+  hero.specialty,
+  `#${PLAYER.number}`,
+  experience[0].company.replace(/^.*\((.+)\)$/, "$1"),
+  `${podiums} podiums in ${hackathons} hackathons`,
+  ...newest,
+  PLAYER.uni,
+  PLAYER.club,
+]
+  .map((item) => `${item.toUpperCase()}   ●   `)
+  .join("");
+
 const lights = ["tl", "tr", "bl", "br"];
 ---
 
 <div aria-hidden="true" class="stadium pointer-events-none fixed inset-0 -z-10 overflow-hidden">
   <div class="stadium-pitch absolute inset-0"></div>
   {lights.map((pos) => <div class={`floodlight floodlight-${pos}`}></div>)}
+  <canvas class="stadium-canvas absolute inset-0 size-full" data-stadium data-ticker={ticker}></canvas>
   <div class="stadium-grain absolute inset-0"></div>
 </div>
 
 <script>
+  import { initStadium } from "@lib/stadium";
+
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-stadium]");
+  if (canvas) {
+    try {
+      initStadium(canvas);
+    } catch (error) {
+      // The painted background is still there.
+      console.warn(error);
+    }
+  }
+
   // Flare the floodlights briefly whenever a new match phase starts, or
   // when a cursor shot scores on the scoreboard.
   const stadium = document.querySelector<HTMLElement>(".stadium");
@@ -72,6 +104,20 @@ const lights = ["tl", "tr", "bl", "br"];
       radial-gradient(ellipse 80% 60% at 50% 0%, var(--color-turf) 0%, transparent 70%),
       radial-gradient(ellipse 60% 50% at 50% 110%, var(--color-turf) 0%, transparent 70%),
       var(--color-pitch);
+  }
+
+  .stadium-canvas {
+    opacity: 0;
+    transition: opacity 600ms ease;
+  }
+
+  :global(html.stadium-on) .stadium-canvas {
+    opacity: 1;
+  }
+
+  /* The canvas brings its own lights and grass. */
+  :global(html.stadium-on) .floodlight {
+    display: none;
   }
 
   .stadium-grain {
