@@ -96,10 +96,13 @@ export const createMatch = (stage: Stage, onGoal: () => void) => {
     };
   };
 
-  const shoot = () => {
+  const shoot = (
+    y = 0.5 + Math.random() * 1.3,
+    z = 1.4 + Math.random() * 1.5,
+  ) => {
     receiver = null;
-    const z = (Math.random() < 0.5 ? -1 : 1) * (1.4 + Math.random() * 1.5);
-    kick([GOAL.line + 1.5, 0.5 + Math.random() * 1.3, z], 27, 1.2, true);
+    const side = Math.random() < 0.5 ? -1 : 1;
+    kick([GOAL.line + 1.4, y, z * side], 27, 1.2, true);
   };
 
   const pass = () => {
@@ -293,7 +296,8 @@ export const createMatch = (stage: Stage, onGoal: () => void) => {
     ball.x = 38;
     ball.y = 0.25;
     ball.z = 0.4;
-    shoot();
+    // Top corner, where the form doesn't cover it.
+    shoot(1.75, 3.3);
   });
 
   stage.onFrame((dt) => {

@@ -91,7 +91,7 @@ export const FAN_VERT = /* glsl */ `#version 300 es
     vec2 size = mix(vec2(seat * 0.92, 1.15), vec2(seat, 0.98), up);
     size.y *= mix(1.0, max(open, 0.06), up);
     float lift = rise * mix(1.05, 0.55, up);
-    if (flash > 0.5) size = vec2(2.6);
+    if (flash > 0.5) size = vec2(clamp(distance(uEye, aPos) * 0.024, 0.7, 2.6));
     else if (torch > 0.5) size = vec2(0.85);
 
     vec3 right = vec3(facing.y, 0.0, -facing.x);
@@ -99,7 +99,7 @@ export const FAN_VERT = /* glsl */ `#version 300 es
     vec3 lean = vec3(facing.x, 0.0, facing.y) * -0.12 * up * aCorner.y;
     vec3 p = aPos + right * (aCorner.x * size.x + sway * (1.0 - up)) + lean;
     p.y += aCorner.y * size.y + lift + (up > 0.5 ? (0.98 - size.y) * 0.5 : 0.0);
-    if (flash > 0.5) p.y -= 0.6;
+    if (flash > 0.5) p.y += 0.7 - size.y * 0.5;
 
     vUv = vec2(aCorner.x + 0.5, aCorner.y);
     // Cards catch the light a little differently from hand to hand.
