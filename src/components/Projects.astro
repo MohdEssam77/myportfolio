@@ -2,6 +2,7 @@
 import Section from "./Section.astro";
 import Media from "./Media.astro";
 import DressingRoom from "./DressingRoom.astro";
+import ScoutDesk from "./ScoutDesk.astro";
 import TechTags from "./TechTags.astro";
 import type { ProjectProps } from "@types";
 import { SITE_CONTENT } from "@config";
@@ -73,6 +74,8 @@ const players = projects.map((project, i) => {
 ---
 
 <Section text="Featured Projects" href="projects" wide>
+  <ScoutDesk projects={projects} experience={SITE_CONTENT.experience} />
+
   <div
     class="squad"
     data-squad
@@ -519,6 +522,52 @@ const players = projects.map((project, i) => {
       el.addEventListener("blur", () => showChemistry(-1));
     });
 
+  // The scout desk picked a team: light it up in every view and let it play
+  // a move that ends in the net.
+  // It waits until the pitch is on screen.
+  let waiting: number[] | null = null;
+  const lineUp = (team: number[]) => {
+    document
+      .querySelectorAll<HTMLElement>("[data-slot], [data-list-card], .bay")
+      .forEach((el) => {
+        const index = Number(
+          el.dataset.slot ??
+            el.dataset.listCard ??
+            el.querySelector<HTMLElement>("[data-shirt]")?.dataset.shirt,
+        );
+        el.classList.toggle("is-picked", team.includes(index));
+      });
+    squad?.toggleAttribute("data-picked", team.length > 0);
+    const duration = board?.play(team) ?? 0;
+    if (team.length && duration)
+      setTimeout(
+        () => document.dispatchEvent(new CustomEvent("matchday:goal")),
+        duration,
+      );
+  };
+
+  if (squad) {
+    let onScreen = false;
+    const call = (team: number[]) => {
+      waiting = onScreen ? null : team;
+      if (onScreen) lineUp(team);
+    };
+    new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+        if (onScreen && waiting) call(waiting);
+      },
+      { rootMargin: "0px 0px -40% 0px" },
+    ).observe(squad);
+    document.addEventListener("matchday:lineup", (e) =>
+      call((e as CustomEvent<{ team: number[] }>).detail.team),
+    );
+    // Picked by a shared link, before this script ran.
+    const early = document.querySelector<HTMLElement>("[data-scout-desk]")
+      ?.dataset.team;
+    if (early) call(JSON.parse(early));
+  }
+
   const applyFormation = (id: string) => {
     const positions = layouts[id];
     if (!positions) return;
@@ -761,8 +810,42 @@ const players = projects.map((project, i) => {
     font: 500 11px var(--font-mono);
   }
 
-  .slot .player {
+  .slot .player,
+  .list-card,
+  .squad :global(.bay) {
     transition: opacity 200ms;
+  }
+
+  .squad[data-picked] :is(.slot, .list-card, :global(.bay)):not(.is-picked) {
+    opacity: 0.35;
+  }
+
+  .squad[data-picked] :is(.slot, .list-card, :global(.bay)):not(.is-picked):hover {
+    opacity: 1;
+  }
+
+  .is-picked .jersey {
+    border-color: var(--color-floodlight);
+    box-shadow:
+      0 0 0 4px rgb(200 255 61 / 0.2),
+      0 0 28px rgb(200 255 61 / 0.45);
+  }
+
+  .links :global(.link-pass) {
+    opacity: 0.8;
+    stroke-width: 2.5;
+  }
+
+  .links :global(.link-shot) {
+    opacity: 0.8;
+    stroke: var(--color-led);
+    stroke-width: 2.5;
+  }
+
+  .links :global(.link-ball) {
+    fill: #fff;
+    stroke: var(--color-pitch);
+    stroke-width: 2;
   }
 
   .squad[data-chemistry="on"] .slot:not(.is-linked) .player {
