@@ -109,6 +109,21 @@ const catalogue = {
           run: "highlights",
         },
         {
+          name: "The stand",
+          text: "47,000 seats, and the crowd can spell anything. Put your own name up from the hero, or right here.",
+          run: "tifo hello you",
+        },
+        {
+          name: "Mexican wave",
+          text: "It starts by itself with every new section. Or start one.",
+          run: "wave",
+        },
+        {
+          name: "Floodlights",
+          text: "Switch them off and the phone torches come out. Same command to switch them back on.",
+          run: "lights",
+        },
+        {
           name: "Penalties",
           text: `Score to unlock one of ${FACTS.length} facts, then jump to it on the pitch.`,
           run: "penalty",
@@ -235,6 +250,7 @@ const data = {
     scrollToTarget,
   } from "@lib/motion";
   import { playKickoff } from "@lib/kickoff";
+  import { cleanTifo } from "@lib/stadium/banner";
 
   const dialog = document.querySelector<HTMLDialogElement>(".var-terminal");
   const log = document.querySelector<HTMLOListElement>("[data-term-log]");
@@ -503,6 +519,19 @@ const data = {
     experience: data.experience,
   };
 
+  // Commands that need the crowd: close the VAR, look at the stand, go.
+  const hasStadium = () => {
+    if (document.documentElement.classList.contains("stadium-on")) return true;
+    print({ text: "The stadium needs WebGL, which this device doesn't offer.", tone: "error" });
+    return false;
+  };
+  const toTheStand = (event: string, detail?: object) => {
+    leave();
+    scrollToTarget("#hero");
+    const away = Math.min(1100, window.scrollY);
+    setTimeout(() => document.dispatchEvent(new CustomEvent(event, { detail })), away);
+  };
+
   const commands: Record<string, Command> = {
     help: {
       help: "list available commands",
@@ -593,6 +622,31 @@ const data = {
     career: {
       help: "career mode: the path so far",
       run: () => printFeed(data.career),
+    },
+    tifo: {
+      help: "tifo <words>: have the crowd spell them",
+      run: (args) => {
+        if (!hasStadium()) return;
+        const text = cleanTifo(args.join(" "));
+        if (!text) {
+          print({ text: "usage: tifo <words>, e.g. tifo hello sam", tone: "muted" });
+          return;
+        }
+        print({ text: `→ passing the cards round for “${text}”`, tone: "accent" });
+        toTheStand("matchday:tifo", { text });
+      },
+    },
+    wave: {
+      help: "start a Mexican wave",
+      run: () => {
+        if (hasStadium()) toTheStand("matchday:wave");
+      },
+    },
+    lights: {
+      help: "floodlights off, phone torches on (and back)",
+      run: () => {
+        if (hasStadium()) toTheStand("matchday:lights");
+      },
     },
     highlights: {
       help: "watch the 30-second match highlights",
