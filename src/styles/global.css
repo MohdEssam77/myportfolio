@@ -114,6 +114,7 @@ html.motion-paused
     .live-pulse,
     .sound-bars span,
     .shirt-sway,
+    .link-duo,
     .marker-dot
   ),
 html.motion-paused .marker-dot::after {
