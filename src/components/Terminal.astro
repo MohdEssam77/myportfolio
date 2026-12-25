@@ -465,6 +465,13 @@ const data = {
     body?.scrollTo({ top: body.scrollHeight });
   };
 
+  // Closes the VAR and frees the page at once. The dialog's own close event
+  // comes a moment later, when a scroll asked for here would be long lost.
+  const leave = () => {
+    dialog?.close();
+    lockScroll(false);
+  };
+
   const history: string[] = [];
   let historyIndex = 0;
 
@@ -528,7 +535,7 @@ const data = {
           return;
         }
         print({ text: `→ moving to ${where}`, tone: "accent" });
-        dialog?.close();
+        leave();
         scrollToTarget(href);
       },
     },
@@ -548,7 +555,7 @@ const data = {
     contact: {
       help: "open the transfer desk",
       run: () => {
-        dialog?.close();
+        leave();
         scrollToTarget("#contact");
         setTimeout(
           () =>
@@ -562,7 +569,7 @@ const data = {
     kickoff: {
       help: "replay the floodlights intro",
       run: () => {
-        dialog?.close();
+        leave();
         scrollToTarget("#hero");
         playKickoff();
       },
@@ -570,7 +577,7 @@ const data = {
     penalty: {
       help: "score a penalty, unlock a fact about Halboup",
       run: () => {
-        dialog?.close();
+        leave();
         document.dispatchEvent(new CustomEvent("matchday:penalty"));
       },
     },
@@ -590,7 +597,7 @@ const data = {
     highlights: {
       help: "watch the 30-second match highlights",
       run: () => {
-        dialog?.close();
+        leave();
         document.dispatchEvent(new CustomEvent("matchday:highlights"));
       },
     },
