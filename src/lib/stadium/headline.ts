@@ -1,5 +1,12 @@
 import { cameraMatrices, type CameraPose } from "./engine";
-import { LOWER_ROWS, RAIL, ROWS, UPPER_ROWS, rowSpot } from "./geometry";
+import {
+  LOWER_ROWS,
+  RAIL,
+  ROWS,
+  TIFO_COLS,
+  UPPER_ROWS,
+  rowSpot,
+} from "./geometry";
 import type { Stage } from "./stage";
 import {
   CHALK,
@@ -14,6 +21,8 @@ import {
 // The page's <h1>, held up by the crowd: one line per tier. The real heading
 // stays in the page (transparent) and decides where the letters go; the
 // camera then slides until the gap between the tiers sits between the lines.
+
+const NO_CARDS = new Uint8Array(TIFO_COLS * ROWS * 4);
 
 const TALL = 1.28; // tifo letters stand a little taller than the font's
 
@@ -93,12 +102,29 @@ export const createHeadline = async (
   };
 
   stage.onResize(() => layout(false));
-  stage.onFrame((dt) => (scene.flip += dt));
+  stage.onFrame((dt) => (scene.flip += stage.paused ? 99 : dt));
+
+  // The kick-off starts with every card down; they go up with the lights.
+  let next: string[] | null = null;
+  const inTheDark = () => root.classList.contains("intro");
+  document.addEventListener("matchday:kickoff", () => {
+    if (next) words = next;
+    next = null;
+    layout(true);
+  });
 
   return {
     /** Up to two words, or lines, for the crowd to spell. */
-    show: (next: string[], animate = true) => {
-      words = next;
+    show: (lines: string[], animate = true) => {
+      if (inTheDark()) {
+        next = lines;
+        // Take up the space already, so nothing jumps when they go up.
+        words = lines;
+        layout(false);
+        engine.setTifo(NO_CARDS);
+        return;
+      }
+      words = lines;
       layout(animate && !stage.still);
     },
   };

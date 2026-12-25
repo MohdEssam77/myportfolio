@@ -3,6 +3,7 @@ import { createCrowd } from "./crowd";
 import { createDirector } from "./director";
 import { createHeadline } from "./headline";
 import { createMatch } from "./match";
+import { settleStadium } from "./ready";
 import { createStage } from "./stage";
 
 const HERO: CameraPose = {
@@ -19,21 +20,34 @@ const HERO: CameraPose = {
 export const initStadium = async (canvas: HTMLCanvasElement) => {
   const pose = { ...HERO };
   const stage = createStage(canvas, pose);
-  if (!stage) return;
+  if (!stage) return settleStadium(false);
   stage.engine.setTicker(canvas.dataset.ticker ?? "");
   createDirector(stage, pose);
   const crowd = createCrowd(stage);
   createMatch(stage, crowd.roar);
 
+  // The floodlights follow the page's own light switch (see kickoff.ts).
+  const html = document.documentElement;
+  const lightsOn = () => (html.dataset.lights === "off" ? 0 : 1);
+  stage.scene.lights = lightsOn();
+  stage.onFrame((dt) => {
+    const { scene } = stage;
+    const target = lightsOn();
+    // Off at once, on with the glow of warming lamps.
+    scene.lights +=
+      (target - scene.lights) * (1 - Math.exp(-dt * (target ? 14 : 40)));
+  });
+
   const heading = document.querySelector<HTMLElement>("[data-tifo]");
   if (heading) {
     const headline = await createHeadline(stage, heading, pose);
     // The heading takes up its tifo height before it is measured.
-    document.documentElement.classList.add("stadium-on");
+    html.classList.add("stadium-on");
     const [first, ...rest] = (heading.getAttribute("aria-label") ?? "").split(
       " ",
     );
     headline.show([first, rest.join(" ")]);
   }
-  document.documentElement.classList.add("stadium-on");
+  html.classList.add("stadium-on");
+  settleStadium(true);
 };

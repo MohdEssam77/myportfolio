@@ -32,11 +32,16 @@ const lights = ["tl", "tr", "bl", "br"];
 
 <script>
   import { initStadium } from "@lib/stadium";
+  import { settleStadium } from "@lib/stadium/ready";
 
   const canvas = document.querySelector<HTMLCanvasElement>("[data-stadium]");
   if (canvas) {
     // If anything goes wrong, the painted background is still there.
-    initStadium(canvas).catch(console.warn);
+    initStadium(canvas).catch((error) => {
+      console.warn(error);
+      document.documentElement.classList.remove("stadium-on");
+      settleStadium(false);
+    });
   }
 
   // Flare the floodlights briefly whenever a new match phase starts, or
@@ -110,6 +115,10 @@ const lights = ["tl", "tr", "bl", "br"];
 
   :global(html.stadium-on) .stadium-canvas {
     opacity: 1;
+  }
+
+  :global(html.intro) .stadium-canvas {
+    transition: none;
   }
 
   /* Shade over the grass, where the hero's text stands. */

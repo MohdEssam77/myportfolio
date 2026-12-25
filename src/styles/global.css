@@ -90,6 +90,21 @@ html[data-lights="off"] body::after {
   opacity: 0.94;
 }
 
+/* With a crowd in the stadium the blackout is real: only the page's own
+   content waits in the wings, and the phone torches stay visible. */
+html.stadium-on[data-lights="off"] body::after {
+  opacity: 0;
+}
+
+html.stadium-on :is(#main, #scoreboard, #full-time) {
+  transition: opacity 500ms ease;
+}
+
+html.stadium-on.intro :is(#main, #scoreboard, #full-time) {
+  opacity: 0;
+  transition: none;
+}
+
 /* Kick-off buttons */
 .btn-kick {
   position: relative;
