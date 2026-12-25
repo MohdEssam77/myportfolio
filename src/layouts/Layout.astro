@@ -1,5 +1,6 @@
 ---
 import { SITE_CONFIG } from "@config";
+import Header from "@components/Header.astro";
 import "lenis/dist/lenis.css";
 import "@fontsource-variable/archivo/wdth.css";
 import archivo from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
@@ -37,6 +38,7 @@ const ogImgUrl = socialImage ? new URL(socialImage, canonicalURL).href : null;
   </head>
   <body class="font-sans text-line antialiased">
     <a href="#main" class="skip-link">Skip to content</a>
+    <Header />
     <main id="main" tabindex="-1" class="field outline-none">
       <slot />
     </main>
