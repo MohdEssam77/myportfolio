@@ -71,6 +71,20 @@ const banners = [specialty.split(" "), ["Sign", `#${PLAYER.number}`]];
       >
     </div>
 
+    <!-- Shown to visitors who come with a ?team= link from the scout desk. -->
+    <a
+      href="#projects"
+      class="group mt-6 -mb-3 flex w-fit items-center gap-2.5 font-mono text-xs tracking-wide text-floodlight transition-colors hover:text-chalk"
+      data-team-link
+      hidden
+    >
+      <span
+        class="grid size-7 place-items-center rounded-full bg-floodlight font-display text-sm font-black text-pitch"
+        aria-hidden="true">XI</span
+      >
+      See the line-up picked for you
+    </a>
+
     <button
       type="button"
       class="group mt-6 inline-flex items-center gap-2.5 font-mono text-xs tracking-wide text-muted transition-colors hover:text-chalk"
