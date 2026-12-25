@@ -57,8 +57,9 @@ export const FAN_VERT = /* glsl */ `#version 300 es
     vec2 facing = aFacing / seat;
 
     // Cards: every fan turns theirs over a moment after the neighbours.
-    vec4 cardA = texelFetch(uTifoA, ivec2(aCell), 0);
-    vec4 cardB = texelFetch(uTifoB, ivec2(aCell), 0);
+    bool pictured = aCell.x >= 0.0 && aCell.x < 512.0;
+    vec4 cardA = pictured ? texelFetch(uTifoA, ivec2(aCell), 0) : vec4(0.0);
+    vec4 cardB = pictured ? texelFetch(uTifoB, ivec2(aCell), 0) : vec4(0.0);
     float delay = abs(aCell.x - uFlipFrom) * 0.0075 + aSeed * 0.28;
     float turn = clamp((uFlip - delay) / 0.42, 0.0, 1.0);
     vec4 card = turn < 0.5 ? cardA : cardB;
@@ -102,7 +103,7 @@ export const FAN_VERT = /* glsl */ `#version 300 es
 
     vUv = vec2(aCorner.x + 0.5, aCorner.y);
     // Cards catch the light a little differently from hand to hand.
-    vCard = vec4(card.rgb * (0.86 + 0.2 * fract(aSeed * 7.3)), up);
+    vCard = vec4(card.rgb * (0.93 + 0.14 * fract(aSeed * 7.3)), up);
 
     float pick = fract(aSeed * 13.7);
     vShirt = pick < 0.34 ? vec3(0.05, 0.09, 0.07)
@@ -145,7 +146,7 @@ export const FAN_FRAG = /* glsl */ `#version 300 es
     if (vCard.a > 0.5) {
       // A hairline of shadow between cards, so they read as cards.
       float edge = smoothstep(0.0, 0.1, vUv.y) * smoothstep(0.0, 0.07, min(vUv.x, 1.0 - vUv.x));
-      color = vCard.rgb * mix(0.72, 1.0, edge) * mix(0.10, 1.0, uLights);
+      color = vCard.rgb * mix(0.8, 1.0, edge) * mix(0.10, 1.0, uLights);
     } else {
       vec2 head = (vUv - vec2(0.5, 0.80)) * vec2(1.0, 2.1);
       bool isHead = dot(head, head) < 0.055;
@@ -155,7 +156,8 @@ export const FAN_FRAG = /* glsl */ `#version 300 es
       color = isHead || (isArm && vUv.y > 0.8) ? vSkin : vShirt * (0.65 + 0.5 * vUv.y);
       color *= mix(0.05, 0.62, uLights);
     }
-    frag = vec4(finish(color, vDist), 1.0);
+    // Cards shine through the haze: they are there to be read.
+    frag = vec4(finish(color, vCard.a > 0.5 ? 0.0 : vDist), 1.0);
   }
 `;
 
@@ -184,6 +186,7 @@ export const BOWL_FRAG = /* glsl */ `#version 300 es
   out vec4 frag;
   uniform float uTime;
   uniform float uPerimeter;
+  uniform float uBoards;    // how bright the pitch-side boards are
   uniform float uBanks;     // banks of floodlights round the roof
   uniform sampler2D uTicker; // one line of LED text, repeated round the ground
   uniform vec2 uTickerSize;  // metres: length of the line, height of a board
@@ -201,7 +204,7 @@ export const BOWL_FRAG = /* glsl */ `#version 300 es
       float u = vAt.x / uPerimeter * repeats + uTime * (ribbon ? 0.018 : -0.03);
       float led = texture(uTicker, vec2(u, 1.0 - vAt.y)).r;
       vec3 ink = ribbon ? vec3(1.0, 0.69, 0.13) : vec3(0.78, 1.0, 0.24);
-      color = vec3(0.012, 0.03, 0.022) + ink * led * mix(0.5, 1.0, uLights);
+      color = vec3(0.012, 0.03, 0.022) + ink * led * mix(0.5, 1.0, uLights) * (ribbon ? 1.0 : uBoards);
     } else if (vSurface < 3.5) {
       // The underside of the roof: ribs, and light spilling in at the edge.
       float rib = smoothstep(0.46, 0.5, abs(fract(vAt.x / 7.0) - 0.5));

@@ -39,6 +39,8 @@ export interface CameraPose {
   shift: number;
   /** 1 = full picture, lower = further back behind the text. */
   dim: number;
+  /** Brightness of the LED boards round the pitch. */
+  boards: number;
 }
 
 // Everything a frame depends on. The parts of the page that move the
@@ -256,6 +258,7 @@ export const createEngine = (
       bowlProgram.set("uTickerSize", tickerLength, 1);
       bowlProgram.set("uPerimeter", PERIMETER);
       bowlProgram.set("uBanks", banks);
+      bowlProgram.set("uBoards", camera.boards);
       bowlMesh.draw();
 
       pitchProgram.use();

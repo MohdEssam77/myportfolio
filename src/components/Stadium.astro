@@ -26,6 +26,7 @@ const lights = ["tl", "tr", "bl", "br"];
   <div class="stadium-pitch absolute inset-0"></div>
   {lights.map((pos) => <div class={`floodlight floodlight-${pos}`}></div>)}
   <canvas class="stadium-canvas absolute inset-0 size-full" data-stadium data-ticker={ticker}></canvas>
+  <div class="stadium-scrim absolute inset-x-0 bottom-0 h-[52%]"></div>
   <div class="stadium-grain absolute inset-0"></div>
 </div>
 
@@ -34,12 +35,8 @@ const lights = ["tl", "tr", "bl", "br"];
 
   const canvas = document.querySelector<HTMLCanvasElement>("[data-stadium]");
   if (canvas) {
-    try {
-      initStadium(canvas);
-    } catch (error) {
-      // The painted background is still there.
-      console.warn(error);
-    }
+    // If anything goes wrong, the painted background is still there.
+    initStadium(canvas).catch(console.warn);
   }
 
   // Flare the floodlights briefly whenever a new match phase starts, or
@@ -112,6 +109,21 @@ const lights = ["tl", "tr", "bl", "br"];
   }
 
   :global(html.stadium-on) .stadium-canvas {
+    opacity: 1;
+  }
+
+  /* Shade over the grass, where the hero's text stands. */
+  .stadium-scrim {
+    opacity: 0;
+    background: linear-gradient(
+      to top,
+      rgb(6 20 14 / 0.9),
+      rgb(6 20 14 / 0.72) 55%,
+      transparent
+    );
+  }
+
+  :global(html.stadium-on) .stadium-scrim {
     opacity: 1;
   }
 
