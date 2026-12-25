@@ -118,6 +118,8 @@ export const formationOptions = (count: number): FormationOption[] => {
     { id: "2-4-2", label: "2-4-2", rows: [2, 4, 2] },
     { id: "4-4-1", label: "4-4-1", rows: [4, 4, 1] },
     { id: "3-4-2", label: "3-4-2", rows: [3, 4, 2] },
+    { id: "4-3-3", label: "4-3-3", rows: [4, 3, 3] },
+    { id: "3-4-3", label: "3-4-3", rows: [3, 4, 3] },
     { id: "podium", label: "Podium up front", rows: base, podiumUpFront: true },
   ];
   const seen = new Set<string>();
