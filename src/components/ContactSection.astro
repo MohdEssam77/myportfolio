@@ -380,6 +380,8 @@ const fields: {
       const data = await response.json();
 
       if (data.success) {
+        // The stadium behind the form puts one in the net as well.
+        document.dispatchEvent(new CustomEvent("matchday:offer"));
         celebrate(
           `${formData.get("firstName") ?? ""} ${formData.get("lastName") ?? ""}`.trim(),
         );

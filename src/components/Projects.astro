@@ -2,8 +2,12 @@
 import Section from "./Section.astro";
 import Media from "./Media.astro";
 import DressingRoom from "./DressingRoom.astro";
+import ScoutDesk from "./ScoutDesk.astro";
+import TechTags from "./TechTags.astro";
 import type { ProjectProps } from "@types";
 import { SITE_CONTENT } from "@config";
+import { chemistry, duos } from "@lib/squad/chemistry";
+import { tipPlace } from "@lib/squad/tip";
 import {
   formationOptions,
   isHackathonProject,
@@ -64,17 +68,22 @@ const players = projects.map((project, i) => {
     // "DreamTransport" may wrap as "Dream|Transport" on narrow lines.
     nameParts: shortName.split(/(?<=[a-z])(?=[A-Z])/),
     slot: layouts[defaultId][i],
+    tip: tipPlace(layouts[defaultId][i]),
   };
 });
 ---
 
 <Section text="Featured Projects" href="projects" wide>
+  <ScoutDesk />
+
   <div
     class="squad"
     data-squad
     data-view="tactics"
     data-layouts={JSON.stringify(layouts)}
     data-captions={JSON.stringify(captions)}
+    data-chemistry-links={JSON.stringify(chemistry(projects))}
+    data-duos={JSON.stringify(duos(projects))}
   >
     <div
       class="squad-toolbar mb-6 flex flex-wrap items-center justify-between gap-3"
@@ -86,7 +95,7 @@ const players = projects.map((project, i) => {
         >
       </p>
       <div
-        class="flex rounded-full border border-chalk/15 p-1 font-mono text-xs"
+        class="flex rounded-full border border-chalk/15 bg-pitch/85 p-1 font-mono text-xs"
         role="group"
         aria-label="Squad view"
       >
@@ -135,6 +144,8 @@ const players = projects.map((project, i) => {
           <path d="M150 230a60 60 0 0 1 0 102M850 230a60 60 0 0 0 0 102"></path>
         </svg>
 
+        <svg class="links" data-links="landscape" aria-hidden="true"></svg>
+
         <p
           class="absolute top-0 left-8 -translate-y-1/2 rounded bg-pitch px-2 py-1 font-mono text-[11px] tracking-[0.2em] text-muted uppercase"
         >
@@ -180,15 +191,15 @@ const players = projects.map((project, i) => {
                 <div
                   id={`player-tip-${p.index}`}
                   role="tooltip"
-                  class:list={[
-                    "player-tip pointer-events-none absolute left-1/2 z-20 w-64 -translate-x-1/2 rounded-xl border border-floodlight/30 bg-pitch/95 p-4 text-left shadow-2xl backdrop-blur",
-                    p.slot.x < 35 ? "top-full mt-3" : "bottom-full mb-3",
-                  ]}
+                  class="player-tip pointer-events-none absolute z-20 w-56 rounded-xl border border-floodlight/30 bg-pitch/95 p-4 text-left shadow-2xl backdrop-blur xl:w-64"
+                  data-side={p.tip.side}
+                  data-align={p.tip.align}
                 >
                   <p class="mb-1 font-display text-lg leading-tight font-black text-floodlight uppercase">
                     {p.name}
                   </p>
                   <p class="text-sm text-muted">{p.summary}</p>
+                  <TechTags tech={p.tech} max={4} class="mt-3" />
                   <p class="mt-2 font-mono text-[10px] tracking-widest text-chalk/60 uppercase">
                     Click to scout →
                   </p>
@@ -221,6 +232,8 @@ const players = projects.map((project, i) => {
             <rect x="100" y="437" width="200" height="80"></rect>
             <rect x="150" y="485" width="100" height="32"></rect>
           </svg>
+
+          <svg class="links" data-links="portrait" aria-hidden="true"></svg>
 
           <p
             class="absolute top-0 left-6 -translate-y-1/2 rounded bg-pitch px-2 py-1 font-mono text-[10px] tracking-[0.2em] text-muted uppercase"
@@ -324,7 +337,8 @@ const players = projects.map((project, i) => {
               <h3 class="mb-2 font-display text-2xl leading-none font-black text-chalk uppercase">
                 {p.name}
               </h3>
-              <p class="mb-5 text-sm text-muted">{p.summary}</p>
+              <p class="mb-4 text-sm text-muted">{p.summary}</p>
+              <TechTags tech={p.tech} class="mb-5" />
               <div class="mt-auto flex flex-wrap gap-2 font-mono text-xs">
                 {p.linkSource && (
                   <a
@@ -384,7 +398,8 @@ const players = projects.map((project, i) => {
             <h3 class="mb-4 font-display text-4xl leading-none font-black text-chalk uppercase">
               {p.name}
             </h3>
-            <p class="mb-8 text-base text-muted">{p.summary}</p>
+            <p class="mb-5 text-base text-muted">{p.summary}</p>
+            <TechTags tech={p.tech} class="mb-8" />
             <div class="mt-auto flex flex-wrap gap-3">
               {p.linkSource && (
                 <a
@@ -435,6 +450,9 @@ const players = projects.map((project, i) => {
 
 <script>
   import { lockScroll } from "@lib/motion";
+  import { createBoard } from "@lib/squad/board";
+  import type { Link } from "@lib/squad/chemistry";
+  import { tipPlace } from "@lib/squad/tip";
 
   // Tactics / Dressing room / List toggle, remembered per visitor.
   const VIEW_KEY = "matchday:squad-view";
@@ -474,21 +492,94 @@ const players = projects.map((project, i) => {
     document.querySelectorAll<HTMLButtonElement>("[data-formation]");
   const phoneWidth = (rowSize: number) => Math.min(24, 92 / (rowSize + 1));
 
+  // Lines between players: the duo's pass, and who shares technology with
+  // the player under the pointer.
+  const links: Link[][] = JSON.parse(squad?.dataset.chemistryLinks ?? "[]");
+  const board = squad
+    ? createBoard(
+        squad,
+        layouts[Object.keys(layouts)[0]],
+        links,
+        JSON.parse(squad.dataset.duos ?? "[]"),
+      )
+    : null;
+
+  const showChemistry = (player: number) => {
+    board?.focus(player);
+    const friends = new Set(links[player]?.map((l) => l.to));
+    document.querySelectorAll<HTMLElement>("[data-slot]").forEach((li) => {
+      const index = Number(li.dataset.slot);
+      li.classList.toggle("is-linked", index === player || friends.has(index));
+    });
+  };
+  document
+    .querySelectorAll<HTMLElement>("[data-pitch='landscape'] .player")
+    .forEach((el) => {
+      const player = Number(el.dataset.project);
+      el.addEventListener("pointerenter", () => showChemistry(player));
+      el.addEventListener("pointerleave", () => showChemistry(-1));
+      el.addEventListener("focus", () => showChemistry(player));
+      el.addEventListener("blur", () => showChemistry(-1));
+    });
+
+  // The scout desk picked a team: light it up in every view and let it play
+  // a move that ends in the net.
+  // It waits until the pitch is on screen.
+  let waiting: number[] | null = null;
+  const lineUp = (team: number[]) => {
+    document
+      .querySelectorAll<HTMLElement>("[data-slot], [data-list-card], .bay")
+      .forEach((el) => {
+        const index = Number(
+          el.dataset.slot ??
+            el.dataset.listCard ??
+            el.querySelector<HTMLElement>("[data-shirt]")?.dataset.shirt,
+        );
+        el.classList.toggle("is-picked", team.includes(index));
+      });
+    squad?.toggleAttribute("data-picked", team.length > 0);
+    const duration = board?.play(team) ?? 0;
+    if (team.length && duration)
+      setTimeout(
+        () => document.dispatchEvent(new CustomEvent("matchday:goal")),
+        duration,
+      );
+  };
+
+  if (squad) {
+    let onScreen = false;
+    const call = (team: number[]) => {
+      waiting = onScreen ? null : team;
+      if (onScreen) lineUp(team);
+    };
+    new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+        if (onScreen && waiting) call(waiting);
+      },
+      { rootMargin: "0px 0px -40% 0px" },
+    ).observe(squad);
+    document.addEventListener("matchday:lineup", (e) =>
+      call((e as CustomEvent<{ team: number[] }>).detail.team),
+    );
+    // Picked by a shared link, before this script ran.
+    const early = document.querySelector<HTMLElement>("[data-scout-desk]")
+      ?.dataset.team;
+    if (early) call(JSON.parse(early));
+  }
+
   const applyFormation = (id: string) => {
     const positions = layouts[id];
     if (!positions) return;
+    board?.move(positions);
     document.querySelectorAll<HTMLElement>("[data-slot]").forEach((li) => {
       const slot = positions[Number(li.dataset.slot)];
       if (!slot) return;
       if (li.closest("[data-pitch='landscape']")) {
         li.style.left = `${100 - slot.y}%`;
         li.style.top = `${slot.x}%`;
-        const tip = li.querySelector(".player-tip");
-        const below = slot.x < 35;
-        tip?.classList.toggle("top-full", below);
-        tip?.classList.toggle("mt-3", below);
-        tip?.classList.toggle("bottom-full", !below);
-        tip?.classList.toggle("mb-3", !below);
+        const tip = li.querySelector<HTMLElement>(".player-tip");
+        if (tip) Object.assign(tip.dataset, tipPlace(slot));
       } else {
         li.style.left = `${slot.x}%`;
         li.style.top = `${slot.y}%`;
@@ -637,6 +728,23 @@ const players = projects.map((project, i) => {
       transform 180ms ease;
   }
 
+  .player-tip[data-side="right"] {
+    left: calc(100% + 0.5rem);
+  }
+  .player-tip[data-side="left"] {
+    right: calc(100% + 0.5rem);
+  }
+  .player-tip[data-align="top"] {
+    top: 0;
+  }
+  .player-tip[data-align="middle"] {
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .player-tip[data-align="bottom"] {
+    bottom: 0;
+  }
+
   li:has(.player:hover) .player-tip,
   li:has(.player:focus-visible) .player-tip {
     opacity: 1;
@@ -646,6 +754,108 @@ const players = projects.map((project, i) => {
   li:has(.player:hover),
   li:has(.player:focus-visible) {
     z-index: 10;
+  }
+
+  /* The lines are drawn by lib/squad/board.ts. */
+  .links {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    transition: opacity 200ms;
+  }
+
+  .squad[data-moving] .links {
+    opacity: 0;
+  }
+
+  .links :global(line) {
+    stroke: var(--color-floodlight);
+    stroke-linecap: round;
+  }
+
+  .links :global(.link-duo) {
+    stroke: var(--color-led);
+    stroke-width: 2.5;
+    stroke-dasharray: 2 10;
+    animation: tap-tap 900ms linear infinite;
+  }
+
+  @keyframes tap-tap {
+    to {
+      stroke-dashoffset: -12;
+    }
+  }
+
+  .links :global(.link-chemistry) {
+    opacity: 0.75;
+    stroke-dasharray: 1;
+    animation: link-up 380ms ease-out;
+  }
+
+  @keyframes link-up {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  .links :global(.link-label) {
+    fill: var(--color-chalk);
+    stroke: var(--color-pitch);
+    stroke-width: 5;
+    paint-order: stroke;
+    text-anchor: middle;
+    font: 500 11px var(--font-mono);
+  }
+
+  .slot .player,
+  .list-card,
+  .squad :global(.bay) {
+    transition: opacity 200ms;
+  }
+
+  .squad[data-picked] :is(.slot, .list-card, :global(.bay)):not(.is-picked) {
+    opacity: 0.35;
+  }
+
+  .squad[data-picked] :is(.slot, .list-card, :global(.bay)):not(.is-picked):hover {
+    opacity: 1;
+  }
+
+  .is-picked .jersey {
+    border-color: var(--color-floodlight);
+    box-shadow:
+      0 0 0 4px rgb(200 255 61 / 0.2),
+      0 0 28px rgb(200 255 61 / 0.45);
+  }
+
+  .links :global(.link-pass) {
+    opacity: 0.8;
+    stroke-width: 2.5;
+  }
+
+  .links :global(.link-shot) {
+    opacity: 0.8;
+    stroke: var(--color-led);
+    stroke-width: 2.5;
+  }
+
+  .links :global(.link-ball) {
+    fill: #fff;
+    stroke: var(--color-pitch);
+    stroke-width: 2;
+  }
+
+  .squad[data-chemistry="on"] .slot:not(.is-linked) .player {
+    opacity: 0.35;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .links :global(line) {
+      animation: none;
+    }
   }
 
   .jersey {

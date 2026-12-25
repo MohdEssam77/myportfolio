@@ -43,6 +43,13 @@ export const FACTS: Fact[] = [
   },
   {
     kind: "Project",
+    title: "Codoh",
+    text: "A coding app where several AI agents share one task: plan with one model, review with another, implement with a third. It teams up with Abdoh, so you can ask by voice what it's doing.",
+    ref: "Codoh (Coding Agents App)",
+    section: "#projects",
+  },
+  {
+    kind: "Project",
     title: "MetalPulse",
     text: "A real-time precious-metals dashboard with live spot prices, ETF tracking, price alerts, market news and an AI analyst you can chat with.",
     ref: "MetalPulse",

@@ -11,3 +11,32 @@ export const EDUCATION = [
     text: "Signed for Universität des Saarlandes · B.Sc. Computer Science",
   },
 ];
+
+// Tech skills and spoken languages from the same resume, for the scout desk.
+export const RESUME_SKILLS = [
+  "Python",
+  "C",
+  "SQL",
+  "Go",
+  "Dart",
+  "HTML",
+  "CSS",
+  "JavaScript",
+  "OCaml",
+  "Scala",
+  "Flask",
+  "FastAPI",
+  "Flutter",
+  "RISC-V",
+  "Chisel",
+  "Git",
+  "GitHub",
+];
+
+export const LANGUAGES: Record<string, string> = {
+  Arabic: "native",
+  English: "C1",
+  German: "B1",
+};
+
+export const HOME = "Saarbrücken, Germany";

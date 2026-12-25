@@ -1,15 +1,64 @@
 ---
-// Fixed background layers: mowed pitch, floodlights and film grain.
+import { SITE_CONTENT } from "@config";
+import { PLAYER, deriveStats } from "@ui";
+
+// The ground the page is played in. A WebGL stadium (src/lib/stadium) when
+// the device can draw one; otherwise a painted pitch with floodlight glows.
+const { hero, experience, projects } = SITE_CONTENT;
+const { podiums, hackathons } = deriveStats(SITE_CONTENT);
+const newest = projects.slice(0, 2).map((p) => p.name.replace(/\s*\(.*\)\s*$/, ""));
+const ticker = [
+  hero.specialty,
+  `#${PLAYER.number}`,
+  experience[0].company.replace(/^.*\((.+)\)$/, "$1"),
+  `${podiums} podiums in ${hackathons} hackathons`,
+  ...newest,
+  PLAYER.uni,
+  PLAYER.club,
+]
+  .map((item) => `${item.toUpperCase()}   ●   `)
+  .join("");
+
 const lights = ["tl", "tr", "bl", "br"];
 ---
 
 <div aria-hidden="true" class="stadium pointer-events-none fixed inset-0 -z-10 overflow-hidden">
   <div class="stadium-pitch absolute inset-0"></div>
   {lights.map((pos) => <div class={`floodlight floodlight-${pos}`}></div>)}
+  <canvas class="stadium-canvas absolute inset-0 size-full" data-stadium data-ticker={ticker}></canvas>
+  <div class="stadium-scrim absolute inset-x-0 bottom-0 h-[52%]"></div>
   <div class="stadium-grain absolute inset-0"></div>
 </div>
 
+<button
+  type="button"
+  class="stadium-pause fixed right-4 bottom-4 z-40 size-10 place-items-center rounded-full border border-chalk/15 bg-pitch/90 text-chalk/80 transition-colors hover:border-floodlight/60 hover:text-floodlight"
+  aria-label="Pause the stadium"
+  data-stadium-pause
+  hidden
+>
+  <svg class="icon-pause" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"
+    ><path d="M2 1h3v10H2zM7 1h3v10H7z"></path></svg
+  >
+  <svg class="icon-play" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"
+    ><path d="M2.5 1l8 5-8 5z"></path></svg
+  >
+</button>
+
 <script>
+  import { initStadium } from "@lib/stadium";
+  import { settleStadium } from "@lib/stadium/ready";
+
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-stadium]");
+  if (canvas) {
+    // If anything goes wrong, the painted background is still there.
+    initStadium(canvas).catch((error) => {
+      console.warn(error);
+      document.documentElement.classList.remove("stadium-on");
+      settleStadium(false);
+    });
+  }
+
   // Flare the floodlights briefly whenever a new match phase starts, or
   // when a cursor shot scores on the scoreboard.
   const stadium = document.querySelector<HTMLElement>(".stadium");
@@ -72,6 +121,58 @@ const lights = ["tl", "tr", "bl", "br"];
       radial-gradient(ellipse 80% 60% at 50% 0%, var(--color-turf) 0%, transparent 70%),
       radial-gradient(ellipse 60% 50% at 50% 110%, var(--color-turf) 0%, transparent 70%),
       var(--color-pitch);
+  }
+
+  .stadium-canvas {
+    opacity: 0;
+    transition: opacity 600ms ease;
+  }
+
+  :global(html.stadium-on) .stadium-canvas {
+    opacity: 1;
+  }
+
+  :global(html.intro) .stadium-canvas {
+    transition: none;
+  }
+
+  /* Shade over the grass, where the hero's text stands. */
+  .stadium-scrim {
+    opacity: 0;
+    background:
+      radial-gradient(
+        55% 75% at 28% 55%,
+        rgb(6 20 14 / 0.6),
+        transparent
+      ),
+      linear-gradient(
+        to top,
+        rgb(6 20 14 / 0.88),
+        rgb(6 20 14 / 0.66) 55%,
+        transparent
+      );
+  }
+
+  :global(html.stadium-on) .stadium-scrim {
+    opacity: var(--hero-shade, 1);
+  }
+
+  .stadium-pause:not([hidden]) {
+    display: grid;
+  }
+
+  .stadium-pause[data-paused="true"] .icon-pause,
+  .stadium-pause:not([data-paused="true"]) .icon-play {
+    display: none;
+  }
+
+  :global(html.intro) .stadium-pause {
+    opacity: 0;
+  }
+
+  /* The canvas brings its own lights and grass. */
+  :global(html.stadium-on) .floodlight {
+    display: none;
   }
 
   .stadium-grain {
