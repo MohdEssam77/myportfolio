@@ -3,6 +3,7 @@ import { createCrowd } from "./crowd";
 import { createDirector } from "./director";
 import { createHeadline } from "./headline";
 import { createMatch } from "./match";
+import { createProgramme } from "./programme";
 import { settleStadium } from "./ready";
 import { createStage } from "./stage";
 
@@ -40,13 +41,16 @@ export const initStadium = async (canvas: HTMLCanvasElement) => {
 
   const heading = document.querySelector<HTMLElement>("[data-tifo]");
   if (heading) {
-    const headline = await createHeadline(stage, heading, pose);
-    // The heading takes up its tifo height before it is measured.
-    html.classList.add("stadium-on");
-    const [first, ...rest] = (heading.getAttribute("aria-label") ?? "").split(
-      " ",
+    const name = heading.getAttribute("aria-label") ?? "";
+    const [first, ...rest] = name.split(" ");
+    const own = [first, rest.join(" ")];
+    const headline = await createHeadline(stage, heading, pose, own);
+    createProgramme(
+      stage,
+      headline,
+      own,
+      JSON.parse(heading.dataset.tifo || "[]"),
     );
-    headline.show([first, rest.join(" ")]);
   }
   html.classList.add("stadium-on");
   settleStadium(true);

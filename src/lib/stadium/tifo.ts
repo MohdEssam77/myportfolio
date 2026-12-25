@@ -24,6 +24,8 @@ const FIELD = "#0a2c1f";
 
 // A little air between letters, or the strokes of an M and an M would merge.
 const TRACKING = 0.035;
+// Only where letters stand alone: Arabic, for one, has to stay joined up.
+const spaced = (text: string) => /^[\u0020-\u024f]*$/.test(text);
 
 // Painting at half size is plenty: a card is several pixels wide.
 const PAINT_SCALE = 0.5;
@@ -124,7 +126,7 @@ export const measureTifo = (text: string) => {
   return {
     width:
       measuring.measureText(text.toUpperCase()).width / 100 +
-      TRACKING * (text.length - 1),
+      (spaced(text) ? TRACKING * (text.length - 1) : 0),
     capital: (measuring.measureText("H").actualBoundingBoxAscent || 72) / 100,
   };
 };
@@ -161,10 +163,15 @@ export const paintLines = (
     ctx.scale(1, line.tall);
     ctx.font = tifoFont(line.size);
     ctx.fillStyle = line.color;
-    let x = 0;
-    for (const letter of line.text.toUpperCase()) {
-      ctx.fillText(letter, x, 0);
-      x += ctx.measureText(letter).width + TRACKING * line.size;
+    const text = line.text.toUpperCase();
+    if (spaced(text)) {
+      let x = 0;
+      for (const letter of text) {
+        ctx.fillText(letter, x, 0);
+        x += ctx.measureText(letter).width + TRACKING * line.size;
+      }
+    } else {
+      ctx.fillText(text, 0, 0);
     }
     ctx.restore();
   }
