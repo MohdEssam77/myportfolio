@@ -1,0 +1,151 @@
+---
+import type { ProjectProps } from "@types";
+import Painted from "./Painted.astro";
+import Panel from "./Panel.astro";
+
+interface Props {
+  projects: ProjectProps[];
+}
+
+const { projects } = Astro.props;
+// The first few get the wing to themselves; the rest come off the ball at once.
+const LEAD = 4;
+const lead = projects.slice(0, LEAD);
+const rest = projects.slice(LEAD);
+
+const links = ({ linkPreview, linkSource }: ProjectProps) =>
+  [
+    linkPreview && { text: "Try it", href: linkPreview },
+    linkSource && { text: "Code", href: linkSource },
+  ].filter((l) => !!l);
+---
+
+<section id="projects" class="wrap pt-[12svh] pb-[8svh]">
+  <Painted text="Projects" />
+  <ol class="mt-[12svh] grid gap-y-[12svh] md:gap-y-[4svh]">
+    {
+      lead.map((project, i) => (
+        <li class:list={["lead relative grid items-center gap-x-10 gap-y-6 md:grid-cols-12", i % 2 && "is-flipped"]}>
+          <i class="touch" data-ball data-r="0.95" />
+          <i class="edge" data-ball data-r="0.95" />
+          <div class="shot md:col-span-5">
+            <Panel src={project.image} alt={`${project.name} screenshot`} size={960} />
+          </div>
+          <div class="words md:col-span-5">
+            <h3 class="text-[clamp(2rem,4.2vw,4.25rem)] leading-[0.95] font-black text-balance [font-stretch:75%]">
+              {project.name}
+            </h3>
+            <p class="mt-5 max-w-[46ch] text-lg leading-relaxed">{project.summary}</p>
+            {project.tech && <p class="mt-4 max-w-[52ch] font-semibold">{project.tech.join(", ")}</p>}
+            <p class="mt-5 flex gap-6 text-lg font-bold">
+              {links(project).map(({ text, href }) => (
+                <a class="link" href={href} target="_blank" rel="noopener noreferrer">
+                  {text}
+                  <span class="sr-only"> for {project.name}</span>
+                </a>
+              ))}
+            </p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  {
+    rest.length > 0 && (
+      <div class="relative mt-[26svh] max-md:mt-[22svh]" data-burst>
+        <i class="burst" data-ball data-r="1.15" />
+        <i class="lane" data-ball data-r="1" />
+        <i class="lane is-end" data-ball data-r="1" />
+        <ol class="grid gap-x-8 gap-y-16 sm:grid-cols-2 md:ml-[19%] lg:grid-cols-3">
+          {rest.map((project) => (
+            <li>
+              <Panel src={project.image} alt={`${project.name} screenshot`} size={640} />
+              <h3 class="mt-6 text-3xl leading-none font-black text-balance [font-stretch:80%]">{project.name}</h3>
+              <p class="mt-3 max-w-[46ch]">{project.summary}</p>
+              {project.tech && <p class="mt-3 text-base font-semibold">{project.tech.join(", ")}</p>}
+              <p class="mt-3 flex gap-5 font-bold">
+                {links(project).map(({ text, href }) => (
+                  <a class="link" href={href} target="_blank" rel="noopener noreferrer">
+                    {text}
+                    <span class="sr-only"> for {project.name}</span>
+                  </a>
+                ))}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .touch,
+  .burst {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+  }
+
+  .burst {
+    top: -17svh;
+  }
+
+  /* The gold ball keeps to the wing, clear of the words. */
+  .lane {
+    position: absolute;
+    left: 7.5%;
+    top: 5rem;
+  }
+
+  .is-end {
+    top: 100%;
+  }
+
+  @media (min-width: 48rem) {
+    .shot {
+      grid-column: 1 / span 5;
+    }
+    .words {
+      grid-column: 8 / span 5;
+    }
+    .is-flipped .shot {
+      grid-column: 8 / span 5;
+      grid-row: 1;
+    }
+    .is-flipped .words {
+      grid-column: 1 / span 5;
+      grid-row: 1;
+    }
+  }
+
+  .edge {
+    position: absolute;
+    display: none;
+  }
+
+  /* On a phone the ball meets each picture at its corner, then waits half off
+     the pitch while the words go by. */
+  @media (max-width: 47.99rem) {
+    .touch {
+      left: 95%;
+      top: 0.5rem;
+    }
+    .edge,
+    .lane {
+      display: block;
+      left: calc(100% + var(--side) + 0.9rem);
+      top: 62%;
+    }
+    .lane {
+      top: 20rem;
+    }
+    .is-end {
+      top: 100%;
+    }
+    .burst {
+      left: 88%;
+      top: -7svh;
+    }
+  }
+</style>

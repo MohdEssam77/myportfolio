@@ -3,11 +3,13 @@ import { SITE_CONTENT } from "@config";
 import Layout from "@layouts/Layout.astro";
 import Hero from "@components/Hero.astro";
 import Experience from "@components/Experience.astro";
+import Projects from "@components/Projects.astro";
 
-const { hero, experience } = SITE_CONTENT;
+const { hero, experience, projects } = SITE_CONTENT;
 ---
 
 <Layout>
   <Hero {...hero} />
   <Experience experience={experience} />
+  <Projects projects={projects} />
 </Layout>

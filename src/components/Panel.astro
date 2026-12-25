@@ -1,0 +1,61 @@
+---
+// A project's picture on a football panel. With the 3D ball running, the panel
+// comes off the ball and this one takes over once it has landed.
+import Media from "./Media.astro";
+
+interface Props {
+  src: string;
+  alt: string;
+  size?: number;
+}
+
+const { src, alt, size = 760 } = Astro.props;
+---
+
+<div class="slot" data-slot>
+  <svg class="mark" viewBox="-2 -2 204 177.2" fill="none" aria-hidden="true">
+    <path
+      d="M54 0h92q5 0 7.5 4.300l44 78q2.500 4.300 0 8.600l-44 78q-2.500 4.300-7.500 4.300H54q-5 0-7.500-4.300l-44-78q-2.500-4.300 0-8.600l44-78Q49 0 54 0z"
+      stroke="#fff"
+      stroke-width="1"
+      vector-effect="non-scaling-stroke"></path>
+  </svg>
+  <div class="panel">
+    <Media
+      src={src}
+      alt={alt}
+      width={size}
+      height={Math.round(size * 0.866)}
+      class="h-full w-full object-cover object-top"
+    />
+  </div>
+</div>
+
+<style>
+  .slot {
+    position: relative;
+  }
+
+  .panel {
+    transition: transform 450ms cubic-bezier(0.3, 1.7, 0.5, 1);
+  }
+
+  .slot:hover .panel {
+    transform: scale(1.025) rotate(-1.5deg);
+  }
+
+  .mark {
+    position: absolute;
+    inset: -1%;
+    width: 102%;
+    opacity: 0;
+  }
+
+  :global(.run) .slot:not(.landed) .panel {
+    opacity: 0;
+  }
+
+  :global(.run) .slot:not(.landed) .mark {
+    opacity: 0.55;
+  }
+</style>
