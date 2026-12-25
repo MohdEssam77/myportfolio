@@ -1,7 +1,9 @@
 ---
 import { SITE_CONFIG, SITE_CONTENT } from "@config";
 import { PLAYER, SKILLS, overallRating, squadNumber, trophyTier } from "@ui";
-import { EDUCATION } from "../config/career";
+import { dossierOf, shortName } from "@lib/squad/dossier";
+import type { Notes } from "@lib/ask";
+import { EDUCATION, HOME, LANGUAGES } from "../config/career";
 import { FACTS } from "../config/facts";
 
 const { hero, projects, hackathons, experience } = SITE_CONTENT;
@@ -80,6 +82,11 @@ const catalogue = {
           run: "goto projects",
         },
         {
+          name: "Scout desk",
+          text: "Hiring? Paste the job ad and the projects that fit it line up and play. Share the line-up as a link.",
+          run: "scout react, typescript, docker",
+        },
+        {
           name: "Half-time",
           text: `Head-to-head stats against ${PLAYER.rival}.`,
         },
@@ -142,6 +149,11 @@ const catalogue = {
       heading: "In the VAR",
       items: [
         {
+          name: "Questions",
+          text: "Ask in plain words. It answers from the site, and says so when it doesn't know.",
+          run: "Do you know Python?",
+        },
+        {
           name: "career",
           text: "The path so far, told like a player's career page.",
           run: "career",
@@ -166,8 +178,24 @@ const catalogue = {
   ] satisfies { heading: string; items: Entry[] }[],
 };
 
+// What the VAR answers plain questions from.
+const notes: Notes = {
+  dossier: dossierOf(SITE_CONTENT),
+  projects: projects.map(shortName),
+  about: [hero.summary, `CS @ ${PLAYER.uni} · ${PLAYER.club}`],
+  education: EDUCATION.map((e) => `${e.when.padEnd(11)}${e.text}`),
+  languages: Object.entries(LANGUAGES)
+    .map(([name, level]) => `${name}: ${level}`)
+    .join(" · "),
+  home: HOME,
+  email: hero.email,
+  phone: hero.phone,
+  club: `#${PLAYER.number} for ${PLAYER.club}.`,
+};
+
 // Everything the terminal prints comes from the site content.
 const data = {
+  notes,
   career,
   catalogue,
   me: {
@@ -249,6 +277,7 @@ const data = {
     prefersReducedMotion,
     scrollToTarget,
   } from "@lib/motion";
+  import { ask, type Notes } from "@lib/ask";
   import { playKickoff } from "@lib/kickoff";
   import { cleanTifo } from "@lib/stadium/banner";
 
@@ -444,6 +473,37 @@ const data = {
     });
   };
 
+  // A command as a button that runs it.
+  const runButton = (command: string, className: string) => {
+    const button = el(
+      "button",
+      `${className} text-left text-floodlight/80 underline-offset-2 hover:text-floodlight hover:underline`,
+      `› ${command}`,
+    ) as HTMLButtonElement;
+    button.type = "button";
+    button.addEventListener("click", () => {
+      run(command);
+      input?.focus();
+    });
+    return button;
+  };
+
+  // --- plain questions ----------------------------------------------------
+
+  const answer = (question: string) => {
+    const found = ask(question, data.notes);
+    if (!found) return false;
+    print(...found.lines);
+    if (found.show) run(found.show);
+    if (found.next.length) {
+      const row = el("li", "flex flex-wrap gap-x-4 gap-y-1");
+      row.append(...found.next.map((command) => runButton(command, "")));
+      log?.append(row);
+      body?.scrollTo({ top: body.scrollHeight });
+    }
+    return true;
+  };
+
   // --- catalogue: the matchday programme ----------------------------------
 
   const showCatalogue = () => {
@@ -461,16 +521,7 @@ const data = {
       const list = el("dl", "grid gap-x-4 sm:grid-cols-[8.5rem_1fr]");
       group.items.forEach((item) => {
         const text = el("dd", "mb-2 pl-3 text-chalk/85 sm:pl-0", item.text);
-        if (item.run) {
-          const command = item.run;
-          const button = el("button", "ml-2 whitespace-nowrap text-floodlight/80 underline-offset-2 hover:text-floodlight hover:underline", `› ${command}`);
-          (button as HTMLButtonElement).type = "button";
-          button.addEventListener("click", () => {
-            run(command);
-            input?.focus();
-          });
-          text.append(button);
-        }
+        if (item.run) text.append(runButton(item.run, "ml-2"));
         list.append(el("dt", "text-floodlight", item.name), text);
       });
       section.append(list);
@@ -499,6 +550,7 @@ const data = {
     groups: { heading: string; items: Entry[] }[];
   };
   const data: {
+    notes: Notes;
     catalogue: Catalogue;
     me: { name: string; first: string; overall: number; skills: Skill[] };
     career: Line[];
@@ -623,6 +675,18 @@ const data = {
       help: "career mode: the path so far",
       run: () => printFeed(data.career),
     },
+    scout: {
+      help: "scout <job ad or skills>: see which projects fit",
+      run: (args) => {
+        const text = args.join(" ");
+        if (!text) {
+          print({ text: "usage: scout <skills>, e.g. scout react, docker", tone: "muted" });
+          return;
+        }
+        leave();
+        document.dispatchEvent(new CustomEvent("matchday:hire", { detail: { text } }));
+      },
+    },
     tifo: {
       help: "tifo <words>: have the crowd spell them",
       run: (args) => {
@@ -689,9 +753,12 @@ const data = {
     const command = commands[name];
     if (command) command.run(args);
     else if (hidden[name]) hidden[name]();
-    else
+    else if (!answer(raw))
       print({
-        text: `command not found: ${cmd} — try \`help\``,
+        text:
+          args.length > 0
+            ? "The VAR has no footage of that. Try asking about a skill, a project, studies or contact, or type `help`."
+            : `command not found: ${cmd} — try \`help\``,
         tone: "error",
       });
   };
@@ -702,7 +769,7 @@ const data = {
     lockScroll(true);
     if (!log?.childElementCount) {
       print({
-        text: "VAR check in progress… type `help` to see what I can review, or `catalogue` for a tour of the site.",
+        text: "VAR check in progress… ask in plain words, like `what did you build with Python?`, or type `help` for commands and `catalogue` for a tour.",
         tone: "accent",
       });
     }

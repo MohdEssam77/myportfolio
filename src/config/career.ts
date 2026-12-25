@@ -38,3 +38,5 @@ export const LANGUAGES: Record<string, string> = {
   English: "C1",
   German: "B1",
 };
+
+export const HOME = "Saarbrücken, Germany";
