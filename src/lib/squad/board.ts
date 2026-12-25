@@ -127,7 +127,7 @@ export const createBoard = (
 
   const draw = (animate = false) => {
     const { chemistry } = squad.dataset;
-    if ((focus >= 0) !== (chemistry === "on"))
+    if (focus >= 0 !== (chemistry === "on"))
       squad.dataset.chemistry = focus >= 0 ? "on" : "off";
     for (const pitch of pitches) {
       const [w, h] = size(pitch);

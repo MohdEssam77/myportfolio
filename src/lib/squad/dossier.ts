@@ -13,7 +13,9 @@ export const dossierOf = ({ projects, experience }: SiteContent): Dossier => {
   );
   for (const { name, role } of TERMS)
     if (role && !roles[role])
-      throw new Error(`scouting.ts: "${name}" points to unknown role "${role}"`);
+      throw new Error(
+        `scouting.ts: "${name}" points to unknown role "${role}"`,
+      );
   return {
     tech: projects.map((p) => p.tech ?? []),
     resume: RESUME_SKILLS,

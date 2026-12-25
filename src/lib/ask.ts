@@ -35,9 +35,7 @@ const TOPICS: Topic[] = [
     about:
       /\b(?:available|availability|start date|notice period|salary|gehalt|relocat|remote|visa|verfügbar)\b/i,
     answer: ({ email }) => ({
-      lines: [
-        `That isn't on the site, so ask directly: ${email}`,
-      ],
+      lines: [`That isn't on the site, so ask directly: ${email}`],
       next: ["contact"],
     }),
   },
@@ -71,7 +69,8 @@ const TOPICS: Topic[] = [
     answer: ({ club }) => ({ lines: [club], next: ["compare you"] }),
   },
   {
-    about: /\b(?:job|work(?:ed|ing)?|experience|role|company|erfahrung|arbeit)/i,
+    about:
+      /\b(?:job|work(?:ed|ing)?|experience|role|company|erfahrung|arbeit)/i,
     answer: () => ({
       lines: [],
       show: "ls experience",
@@ -97,7 +96,9 @@ const TOPICS: Topic[] = [
   {
     about: /^\s*(?:hi|hey|hello|hallo|moin|servus|salam)\b/i,
     answer: () => ({
-      lines: ["Hello! Ask about projects, skills, studies or how to get in touch."],
+      lines: [
+        "Hello! Ask about projects, skills, studies or how to get in touch.",
+      ],
       next: ["catalogue"],
     }),
   },
@@ -113,7 +114,11 @@ export const ask = (question: string, notes: Notes): Answer | null => {
         ? `built into ${listed(players.map((i) => notes.projects[i]))}`
         : "";
       const proof =
-        note === "resume" ? "on the resume" : note === "native" ? "native speaker" : note;
+        note === "resume"
+          ? "on the resume"
+          : note === "native"
+            ? "native speaker"
+            : note;
       return `${name}: ${[built, proof].filter(Boolean).join("; ")}`;
     });
     missing.forEach((name) =>

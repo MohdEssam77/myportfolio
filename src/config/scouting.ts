@@ -130,7 +130,11 @@ export const TERMS: Term[] = [
     find: /\bCI\s?\/\s?CD\b|continuous (?:integration|delivery|deployment)/i,
     covers: ["GitHub Actions"],
   },
-  { name: "Mobile apps", find: /\bmobile (?:app|dev)|\bapp-entwicklung/i, covers: ["Flutter"] },
+  {
+    name: "Mobile apps",
+    find: /\bmobile (?:app|dev)|\bapp-entwicklung/i,
+    covers: ["Flutter"],
+  },
   { name: "Agile", find: /\bagile?\b|\bscrum\b|\bkanban\b/i, role: PCC },
   {
     name: "Working student",
