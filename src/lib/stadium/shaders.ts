@@ -315,3 +315,147 @@ export const GLOW_FRAG = /* glsl */ `#version 300 es
     frag = vec4(vec3(0.86, 1.0, 0.70) * glow * uLights * uFlare * mix(0.3, 1.0, uDim), 0.0);
   }
 `;
+
+// Players, ball, shadows: everything that moves on the grass is a sprite.
+export const enum Sprite {
+  Home = 0,
+  Away = 1,
+  Star = 2,
+  Ball = 3,
+  Shadow = 4,
+  Marker = 5,
+}
+
+export const SPRITE_VERT = /* glsl */ `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec2 aCorner;
+  layout(location = 1) in vec3 aPos;
+  layout(location = 2) in vec3 aLook; // kind, stride (radians), heading
+  uniform mat4 uViewProj;
+  uniform vec3 uEye;
+  uniform vec3 uRight;
+  out vec2 vUv;
+  flat out float vKind;
+  flat out float vStride;
+  out float vDist;
+  void main() {
+    vUv = vec2(aCorner.x + 0.5, aCorner.y);
+    vKind = aLook.x;
+    vStride = aLook.y;
+    vec3 p = aPos;
+    if (vKind > 3.5 && vKind < 4.5) {
+      // Four banks of floodlights, four faint shadows per player.
+      vec2 along = vec2(cos(aLook.z), sin(aLook.z));
+      vec2 side = vec2(-along.y, along.x);
+      p.xz += along * aCorner.y * aLook.y + side * aCorner.x * 0.8;
+      p.y = 0.02;
+    } else {
+      vec2 size = vKind < 2.5 ? vec2(1.35, 2.15) : vKind < 3.5 ? vec2(0.5) : vec2(0.9, 0.7);
+      // Mirrored when running left.
+      float flip = vKind < 2.5 && dot(vec2(cos(aLook.z), sin(aLook.z)), uRight.xz) < 0.0 ? -1.0 : 1.0;
+      p += uRight * aCorner.x * size.x * flip + vec3(0.0, aCorner.y * size.y, 0.0);
+    }
+    vDist = distance(uEye, p);
+    gl_Position = uViewProj * vec4(p, 1.0);
+  }
+`;
+
+export const SPRITE_FRAG = /* glsl */ `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  flat in float vKind;
+  flat in float vStride;
+  in float vDist;
+  out vec4 frag;
+  ${FOG}
+
+  float limb(vec2 p, vec2 a, vec2 b, float r) {
+    vec2 pa = p - a, ba = b - a;
+    return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0)) - r;
+  }
+
+  void main() {
+    vec3 color;
+    float light = mix(0.12, 1.0, uLights);
+    if (vKind > 3.5 && vKind < 4.5) {
+      float a = (1.0 - vUv.y) * smoothstep(0.5, 0.15, abs(vUv.x - 0.5)) * 0.34 * uLights;
+      frag = vec4(NIGHT * a, a);
+      return;
+    }
+    if (vKind > 4.5) {
+      if (abs(vUv.x - 0.5) > vUv.y * 0.5) discard;
+      frag = vec4(finish(vec3(1.0, 0.69, 0.13), 0.0), 1.0);
+      return;
+    }
+    if (vKind > 2.5) {
+      vec2 q = vUv - 0.5;
+      if (dot(q, q) > 0.25) discard;
+      float patch_ = step(0.13, abs(fract(atan(q.y, q.x) * 0.796 + vStride) - 0.5)) + step(length(q), 0.13);
+      color = mix(vec3(0.1), vec3(0.98), clamp(patch_, 0.0, 1.0)) * (0.75 + 0.5 * vUv.y);
+      frag = vec4(finish(color * light, 0.0), 1.0);
+      return;
+    }
+
+    // A figure from a few capsules, in units where it is 1.35 x 2.15.
+    vec2 p = vec2((vUv.x - 0.5) * 1.35, vUv.y * 2.15);
+    float swing = sin(vStride);
+    float bend = max(0.0, cos(vStride));
+    vec2 hip = vec2(0.0, 0.98);
+    float legs = min(
+      min(limb(p, hip, vec2(swing * 0.24 + 0.05, 0.52), 0.095), limb(p, vec2(swing * 0.24 + 0.05, 0.52), vec2(swing * 0.42 - bend * 0.14, 0.09), 0.075)),
+      min(limb(p, hip, vec2(-swing * 0.24 + 0.05, 0.52), 0.095), limb(p, vec2(-swing * 0.24 + 0.05, 0.52), vec2(-swing * 0.42 - (1.0 - bend) * 0.10, 0.09), 0.075)));
+    float torso = limb(p, vec2(0.0, 1.08), vec2(0.05, 1.56), 0.2);
+    float arms = min(limb(p, vec2(0.02, 1.62), vec2(-swing * 0.34, 1.22), 0.065), limb(p, vec2(0.04, 1.62), vec2(swing * 0.34 + 0.08, 1.22), 0.065));
+    float head = length(p - vec2(0.07, 1.94)) - 0.145;
+    float all = min(min(legs, torso), min(arms, head));
+    if (all > 0.0) discard;
+
+    bool home = vKind < 0.5 || vKind > 1.5;
+    vec3 shirt = home ? vec3(0.78, 1.0, 0.24) : vec3(0.42, 0.47, 0.49);
+    vec3 shorts = home ? vec3(0.95) : vec3(0.16, 0.19, 0.21);
+    vec3 skin = vec3(0.50, 0.34, 0.25);
+    color = skin;
+    if (torso < 0.0) color = shirt;
+    else if (legs < 0.0) color = p.y > 0.72 ? shorts : p.y < 0.42 ? shirt * 0.8 : skin;
+    else if (head < 0.0 && p.y > 1.97) color = vec3(0.07, 0.05, 0.04);
+    color *= light * (0.72 + 0.35 * vUv.y);
+    frag = vec4(finish(color, 0.0), 1.0);
+  }
+`;
+
+export const GOAL_VERT = /* glsl */ `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec3 aPos;
+  layout(location = 1) in vec3 aAt; // net coordinates (m), or -1 for the frame
+  uniform mat4 uViewProj;
+  uniform vec3 uBulge; // where a ball sits in the net: x side, z, depth
+  out vec3 vAt;
+  void main() {
+    vec3 p = aPos;
+    if (aAt.z > 0.5) {
+      float near = smoothstep(2.4, 0.0, length(vec2(p.z - uBulge.y, p.y - 1.1)));
+      p.x += sign(p.x) * near * uBulge.z * step(0.0, p.x * uBulge.x) * step(53.0, abs(p.x));
+    }
+    vAt = aAt;
+    gl_Position = uViewProj * vec4(p, 1.0);
+  }
+`;
+
+export const GOAL_FRAG = /* glsl */ `#version 300 es
+  precision highp float;
+  in vec3 vAt;
+  out vec4 frag;
+  ${FOG}
+  void main() {
+    if (vAt.z < 0.5) {
+      frag = vec4(finish(vec3(0.96, 1.0, 0.97) * mix(0.2, 1.0, uLights), 0.0), 1.0);
+      return;
+    }
+    // A 14 cm mesh that fades to an even veil when it gets too fine to draw.
+    vec2 g = abs(fract(vAt.xy / 0.14) - 0.5);
+    vec2 w = fwidth(vAt.xy / 0.14);
+    float mesh = max(smoothstep(0.5 - 0.07 - w.x, 0.5, g.x), smoothstep(0.5 - 0.07 - w.y, 0.5, g.y));
+    float a = mix(mesh * 0.62, 0.13, smoothstep(0.3, 0.8, max(w.x, w.y))) * mix(0.2, 1.0, uLights);
+    frag = vec4(finish(vec3(0.9, 0.97, 0.93), 0.0) * a, a);
+  }
+`;

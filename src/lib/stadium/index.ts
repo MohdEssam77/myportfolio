@@ -2,6 +2,7 @@ import type { CameraPose } from "./engine";
 import { createCrowd } from "./crowd";
 import { createDirector } from "./director";
 import { createHeadline } from "./headline";
+import { createMatch } from "./match";
 import { createStage } from "./stage";
 
 const HERO: CameraPose = {
@@ -21,7 +22,8 @@ export const initStadium = async (canvas: HTMLCanvasElement) => {
   if (!stage) return;
   stage.engine.setTicker(canvas.dataset.ticker ?? "");
   createDirector(stage, pose);
-  createCrowd(stage);
+  const crowd = createCrowd(stage);
+  createMatch(stage, crowd.roar);
 
   const heading = document.querySelector<HTMLElement>("[data-tifo]");
   if (heading) {

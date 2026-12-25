@@ -115,12 +115,18 @@ const lights = ["tl", "tr", "bl", "br"];
   /* Shade over the grass, where the hero's text stands. */
   .stadium-scrim {
     opacity: 0;
-    background: linear-gradient(
-      to top,
-      rgb(6 20 14 / 0.9),
-      rgb(6 20 14 / 0.72) 55%,
-      transparent
-    );
+    background:
+      radial-gradient(
+        55% 75% at 28% 55%,
+        rgb(6 20 14 / 0.6),
+        transparent
+      ),
+      linear-gradient(
+        to top,
+        rgb(6 20 14 / 0.88),
+        rgb(6 20 14 / 0.66) 55%,
+        transparent
+      );
   }
 
   :global(html.stadium-on) .stadium-scrim {

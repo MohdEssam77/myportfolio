@@ -231,3 +231,119 @@ export const buildBowl = () => {
   }
   return new Float32Array(out);
 };
+
+export const GOAL = { half: 3.66, height: 2.44, line: PITCH.x };
+
+// Both goals: a frame of thin crossed boards, and a net of four panels.
+// Each vertex: position, then net coordinates and 1 (0 for the frame).
+export const buildGoals = () => {
+  const frame: number[] = [];
+  const net: number[] = [];
+  type P = [number, number, number];
+  const quad = (
+    into: number[],
+    a: P,
+    b: P,
+    c: P,
+    d: P,
+    isNet: boolean,
+    u = 1,
+    v = 1,
+  ) => {
+    // Nets are split up so that they can bulge.
+    const n = isNet ? 10 : 1;
+    const at = (s: number, t: number) => {
+      const p = [0, 1, 2].map(
+        (i) =>
+          (a[i] * (1 - s) + b[i] * s) * (1 - t) +
+          (d[i] * (1 - s) + c[i] * s) * t,
+      );
+      return [...p, s * u, t * v, isNet ? 1 : 0];
+    };
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++) {
+        const [s0, s1, t0, t1] = [i / n, (i + 1) / n, j / n, (j + 1) / n];
+        for (const [s, t] of [
+          [s0, t0],
+          [s1, t0],
+          [s0, t1],
+          [s0, t1],
+          [s1, t0],
+          [s1, t1],
+        ])
+          into.push(...at(s, t));
+      }
+  };
+  const W = 0.06;
+  const { half, height } = GOAL;
+  for (const side of [-1, 1]) {
+    const x = side * GOAL.line;
+    const top = side * (GOAL.line + 0.9);
+    const back = side * (GOAL.line + 2);
+    for (const z of [-half, half]) {
+      quad(
+        frame,
+        [x, 0, z - W],
+        [x, 0, z + W],
+        [x, height + W, z + W],
+        [x, height + W, z - W],
+        false,
+      );
+      quad(
+        frame,
+        [x - W, 0, z],
+        [x + W, 0, z],
+        [x + W, height + W, z],
+        [x - W, height + W, z],
+        false,
+      );
+      quad(
+        net,
+        [x, 0, z],
+        [back, 0, z],
+        [top, height, z],
+        [x, height, z],
+        true,
+        2,
+        height,
+      );
+    }
+    quad(
+      frame,
+      [x, height - W, -half],
+      [x, height - W, half],
+      [x, height + W, half],
+      [x, height + W, -half],
+      false,
+    );
+    quad(
+      frame,
+      [x - W, height, -half],
+      [x - W, height, half],
+      [x + W, height, half],
+      [x + W, height, -half],
+      false,
+    );
+    quad(
+      net,
+      [back, 0, -half],
+      [back, 0, half],
+      [top, height, half],
+      [top, height, -half],
+      true,
+      half * 2,
+      2.7,
+    );
+    quad(
+      net,
+      [x, height, -half],
+      [x, height, half],
+      [top, height, half],
+      [top, height, -half],
+      true,
+      half * 2,
+      0.9,
+    );
+  }
+  return { frame: new Float32Array(frame), net: new Float32Array(net) };
+};

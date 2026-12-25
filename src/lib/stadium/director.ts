@@ -47,12 +47,12 @@ const SHOTS: Shot[] = [
     from: { eye: [0, 1.7, 12], target: [0, 13, -60], span: 96, dim: 0.45 },
     to: { eye: [0, 1.7, 2], target: [0, 15, -60], span: 92 },
   },
-  // Through on goal.
+  // Through on goal: the offer form hangs between the posts.
   {
     id: "contact",
-    from: { eye: [18, 2.6, 0], target: [52.5, 3.4, 0], span: 16.5, dim: 0.42 },
-    to: { eye: [30, 2.2, 0], target: [52.5, 3, 0], span: 12.5, dim: 0.55 },
-    tall: { span: 21 },
+    from: { eye: [20, 2.4, 0], target: [52.5, 2.1, 0], span: 11.6, dim: 0.42 },
+    to: { eye: [28, 2.1, 0], target: [52.5, 1.9, 0], span: 10.8, dim: 0.6 },
+    tall: { span: 18 },
   },
   // Full time: out over the roof.
   {

@@ -9,6 +9,7 @@ import {
   around,
   buildBowl,
   buildFans,
+  buildGoals,
 } from "./geometry";
 import { createMesh, createProgram, createTexture, type GL } from "./gl";
 import {
@@ -26,8 +27,12 @@ import {
   FAN_VERT,
   GLOW_FRAG,
   GLOW_VERT,
+  GOAL_FRAG,
+  GOAL_VERT,
   PITCH_FRAG,
   PITCH_VERT,
+  SPRITE_FRAG,
+  SPRITE_VERT,
 } from "./shaders";
 
 export interface CameraPose {
@@ -57,7 +62,15 @@ export interface Scene {
   flash: number;
   flip: number;
   flipFrom: number;
+  /** Six floats each: position, kind, stride, heading. Shadows first. */
+  sprites: Float32Array;
+  spriteCount: number;
+  /** Where the ball pushes a net out: which goal, z, how far. */
+  bulge: Vec3;
 }
+
+export const MAX_SPRITES = 160;
+export const SPRITE_FLOATS = 6;
 
 export const createScene = (camera: CameraPose): Scene => ({
   camera,
@@ -71,6 +84,9 @@ export const createScene = (camera: CameraPose): Scene => ({
   flash: 1e-5,
   flip: 99,
   flipFrom: TIFO_COLS / 2,
+  sprites: new Float32Array(MAX_SPRITES * SPRITE_FLOATS),
+  spriteCount: 0,
+  bulge: [1, 0, 0],
 });
 
 // Projection and view for a pose, shared with the code that lines the tifo
@@ -108,6 +124,8 @@ export const createEngine = (
   const bowlProgram = createProgram(gl, BOWL_VERT, BOWL_FRAG);
   const pitchProgram = createProgram(gl, PITCH_VERT, PITCH_FRAG);
   const glowProgram = createProgram(gl, GLOW_VERT, GLOW_FRAG);
+  const spriteProgram = createProgram(gl, SPRITE_VERT, SPRITE_FRAG);
+  const goalProgram = createProgram(gl, GOAL_VERT, GOAL_FRAG);
 
   const fans = buildFans(spacing);
   const fanMesh = createMesh(
@@ -133,6 +151,23 @@ export const createEngine = (
     new Float32Array([-gx, -gz, -gx, gz, gx, -gz, gx, -gz, -gx, gz, gx, gz]),
     [{ location: 0, size: 2 }],
   );
+
+  const spriteMesh = createMesh(
+    gl,
+    new Float32Array(MAX_SPRITES * SPRITE_FLOATS),
+    [
+      { location: 1, size: 3 },
+      { location: 2, size: 3 },
+    ],
+    { instanced: true, dynamic: true },
+  );
+  const goals = buildGoals();
+  const goalLayout = [
+    { location: 0, size: 3 },
+    { location: 1, size: 3 },
+  ];
+  const frameMesh = createMesh(gl, goals.frame, goalLayout);
+  const netMesh = createMesh(gl, goals.net, goalLayout);
 
   // One glare per bank of floodlights.
   const glows: number[] = [];
@@ -242,6 +277,8 @@ export const createEngine = (
         pitchProgram,
         fanProgram,
         glowProgram,
+        spriteProgram,
+        goalProgram,
       ]) {
         program.use();
         program.matrix("uViewProj", viewProj);
@@ -283,7 +320,17 @@ export const createEngine = (
       fanProgram.set("uFlipFrom", scene.flipFrom);
       fanMesh.draw();
 
+      spriteProgram.use();
+      spriteProgram.set("uRight", ...basis.right);
+      spriteMesh.update(scene.sprites);
+      spriteMesh.draw(scene.spriteCount);
+
+      goalProgram.use();
+      goalProgram.set("uBulge", ...scene.bulge);
+      frameMesh.draw();
+
       gl.depthMask(false);
+      netMesh.draw();
       glowProgram.use();
       glowProgram.set("uRight", ...basis.right);
       glowProgram.set("uUp", ...basis.up);
