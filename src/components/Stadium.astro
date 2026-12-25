@@ -124,7 +124,7 @@ const lights = ["tl", "tr", "bl", "br"];
   }
 
   :global(html.stadium-on) .stadium-scrim {
-    opacity: 1;
+    opacity: var(--hero-shade, 1);
   }
 
   /* The canvas brings its own lights and grass. */
