@@ -1,4 +1,4 @@
-export interface SiteConfig extends HeaderProps {
+export interface SiteConfig {
   title: string;
   description: string;
   lang: string;
@@ -6,6 +6,9 @@ export interface SiteConfig extends HeaderProps {
   socialLinks: { text: string; href: string }[];
   socialImage?: string;
   canonicalURL?: string;
+  /** The PDF behind every Resume link. */
+  resume: string;
+  navLinks: { text: string; href: string }[];
 }
 
 export interface SiteContent {
@@ -22,6 +25,7 @@ export interface HeroProps {
   summary: string;
   email: string;
   phone?: string;
+  player: { number: number; position: string; club: string };
 }
 
 export interface ExperienceProps {
@@ -36,6 +40,8 @@ export interface ProjectProps {
   name: string;
   summary: string;
   image: string;
+  /** What it is built with. */
+  tech?: string[];
   linkPreview?: string;
   linkSource?: string;
 }
@@ -53,9 +59,5 @@ export interface HackathonProps {
 export interface AboutProps {
   description: string;
   image: string;
-}
-
-export interface HeaderProps {
-  siteLogo: string;
-  navLinks: { text: string; href: string }[];
+  facts: { when: string; what: string }[];
 }
