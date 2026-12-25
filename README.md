@@ -18,13 +18,13 @@
 
 ## ✨ Features
 
-The site is one 90-minute match. Scrolling is the match clock, and each section is a phase of the game:
+The site is one 90-minute match, played in a real 3D stadium behind the page. Scrolling is the match clock and flies the camera through the ground, and each section is a phase of the game:
 
 | Phase | Section | What happens |
 |-------|---------|--------------|
-| 0' | **Kick-off** (hero) | Floodlights flicker on, the name slams in, and a holographic player card (#17, with skill ratings and an overall rating set in `src/config/ui.ts`) tilts with the cursor and flips to a scouting report |
+| 0' | **Kick-off** (hero) | 25,000 phone torches in the dark, then the floodlights come on and 47,000 fans hold up the name, one card per seat. A holographic player card (#17, with skill ratings and an overall rating set in `src/config/ui.ts`) tilts with the cursor and flips to a scouting report |
 | 12' | **Tactics Board** (experience) | Roles are markers on a chalk pitch, joined by passing lines that draw themselves |
-| 30' | **The Squad** (projects) | Projects line up in a formation you can switch. Click a player to scout them, or open the **Dressing room**: every project is a shirt hanging on a peg that turns round on hover to show its name and number (click to scout), or use List view |
+| 30' | **The Squad** (projects) | Projects line up in a formation you can switch. Click a player to scout them, point at one to see who they share technology with, or open the **Dressing room**: every project is a shirt hanging on a peg that turns round on hover to show its name and number (click to scout), or use List view |
 | 45' | **Half-time Stats** | Broadcast head-to-head, with every number computed from the content |
 | 55' | **Trophy Cabinet** (hackathons) | Gold/silver/bronze trophies, each opening a match report with a photo gallery |
 | 75' | **Post-match Interview** (about) | The about text types out at a press conference |
@@ -33,13 +33,16 @@ The site is one 90-minute match. Scrolling is the match clock, and each section 
 
 Also:
 
+- 📋 **Scout desk**: paste a job ad (English or German) above the squad and the projects that fit it line up and play. Every ask shows its evidence, and what no project shows is said openly. It runs in the visitor's browser; nothing is sent
+- 🔗 **Personal links**: `/?for=Acme` has the crowd greet Acme by name, and `&team=React,Python,Docker` has the matching line-up waiting. Both can be copied from the page, and work well in an application
+- 🪧 **Your name in the stand**: visitors can have the crowd spell anything up to 24 characters
 - ⚽ **#17 cursor** (desktop): a small player chases the pointer with the ball at his feet. Click to shoot the ball to that spot; land it on the scoreboard's score for a goal
 - 🎬 **Highlights**: a 30-second replay that scrolls through the whole match by itself
 - 🖥️ **VAR (video assistant remote)**: a terminal-style remote control, press <kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd> (or tap **VAR** in the scoreboard)
 - 🚩 **Custom 404**: "Offside!"
-- ♿ **Accessible**: keyboard friendly, skip link, focus rings, and full `prefers-reduced-motion` support (no intro, no parallax, no autoplaying clips)
+- ♿ **Accessible**: keyboard friendly, skip link, focus rings, and full `prefers-reduced-motion` support (no intro, no parallax, no autoplaying clips, a still stadium), plus one button that stops everything that moves by itself
 - 📱 **Mobile-first layouts**: swipeable lineup, scrolling trophy shelf, chalk-line timeline
-- ⚡ **Fast**: static Astro build, WebP images via `astro:assets`, GIFs served as small looping videos
+- ⚡ **Fast**: static Astro build, no 3D library (the stadium is raw WebGL2, about 2 to 7 ms per frame on integrated Intel graphics; without WebGL2 the page falls back to a painted background), WebP images via `astro:assets`, GIFs served as small looping videos
 
 ### VAR commands
 
@@ -58,7 +61,13 @@ Also:
 | `highlights` | Auto-play the 30-second match highlights |
 | `kickoff` | Replay the floodlights intro |
 | `penalty` | Score a penalty to unlock a random fact about Halboup |
+| `scout <skills>` | Line up the projects that fit a job ad or a list of skills |
+| `tifo <words>` | Have the crowd spell something |
+| `wave` | Start a Mexican wave |
+| `lights` | Floodlights off, phone torches on (and back) |
 | `clear` / `exit` | Clear the screen / close |
+
+Plain questions work too: "what did you build with React?", "do you speak German?", "how can I reach you?". The answers come from the site's own content (`src/lib/ask.ts`), with no model behind them.
 
 <kbd>Tab</kbd> autocompletes, <kbd>↑</kbd>/<kbd>↓</kbd> walk through history. There are a few hidden commands too.
 
@@ -71,7 +80,8 @@ Also:
 | [Astro](https://astro.build) | Static Site Generator |
 | [Tailwind CSS v4](https://tailwindcss.com) | Styling & Design System |
 | [TypeScript](https://www.typescriptlang.org) | Type Safety |
-| [GSAP](https://gsap.com) + [Lenis](https://lenis.darkroom.engineering) | Scroll choreography & smooth scrolling |
+| WebGL2 (no library) | The stadium, its crowd and the match on the pitch |
+| [Lenis](https://lenis.darkroom.engineering) | Smooth scrolling |
 | [canvas-confetti](https://github.com/catdad/canvas-confetti) | Goal celebration |
 | [sharp](https://sharp.pixelplumbing.com) | Image optimization |
 | [Prettier](https://prettier.io) | Code Formatting |
@@ -127,10 +137,15 @@ myportfolio/
 │   ├── components/      # Astro components (one per match phase + overlays)
 │   ├── config/
 │   │   ├── index.ts     # Site content (single source of truth)
-│   │   └── ui.ts        # UI-only data: #17, section minutes, formations, trophy tiers
+│   │   ├── ui.ts        # UI-only data: #17, section minutes, formations, trophy tiers
+│   │   ├── career.ts    # Education, skills and languages from the resume
+│   │   ├── facts.ts     # What a scored penalty reveals
+│   │   └── scouting.ts  # How job ads spell the skills the scout desk looks for
 │   ├── icons/           # Ball, trophy and menu SVG components
 │   ├── layouts/         # Page layout (stadium background, scoreboard, footer)
 │   ├── lib/             # Motion, kick-off intro, penalty game, media helpers
+│   │   ├── squad/       # Chemistry lines, the scout desk's matching
+│   │   └── stadium/     # The 3D stadium: engine, camera, crowd, tifo, match
 │   ├── pages/           # index, 404 and the contact API route
 │   ├── styles/          # Global styles & design tokens
 │   └── types/           # TypeScript type definitions
@@ -167,6 +182,7 @@ projects: [
     linkPreview: "https://your-live-demo.com",  // Optional
     linkSource: "https://github.com/your/repo", // Optional
     image: "/project-image.png",
+    tech: ["TypeScript", "React"], // Optional: tags, chemistry and the scout desk
   },
   // ... more projects
 ],
