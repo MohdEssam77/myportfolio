@@ -10,13 +10,13 @@
 
 ## What happens
 
-A single 3D football rolls through the page as you scroll. Everything else is plain text on green.
+A single 3D football rolls through the page as you scroll. Twice it leaves the page for a world of its own.
 
 | Section | The ball |
 |---------|----------|
 | **Kick-off** | Drops onto the grass in front of the name. Scrolling lifts the camera until the pitch is the page, and the ball ploughs through the letters. |
-| **Experience** | Slaloms down the left wing, one training cone per job, painting a line behind it. |
-| **Projects** | Its leather panels come off, turn over and land as the project pictures. After four of them the rest burst off at once: the ball is gold inside. |
+| **Experience** | The pitch curls up into a small planet at night. The ball rolls around it, and every job is a place that pops up when it arrives: an office built like a full stack, the Saar la carte restaurant, the SaarValley farm. |
+| **Projects** | The pitch breaks into a sea of hexagons. The ball jumps from project to project; each landing sends a wave through the ground and lifts the project out of it, alive and moving. The ball joins in. On the last jump its leather bursts off: it is gold inside. |
 | **Hackathons** | The golden ball bounces from result to result, and each number turns gold, silver or bronze when it lands. |
 | **About** | The panels fly back and close around the gold. |
 | **Contact** | The page tips back and becomes a real pitch with a goal. Click the goal to shoot. Sending the form scores too. "Watch the replay" plays the whole run backwards. |
@@ -25,7 +25,7 @@ Move the pointer at the ball to try a tackle. It gets away.
 
 ## Change the content
 
-Everything you can read on the site is in **[`src/config/index.ts`](src/config/index.ts)**. Add a project, a job or a hackathon there and the layout, the ball's route and its panels follow by themselves.
+Everything you can read on the site is in **[`src/config/index.ts`](src/config/index.ts)**. Add a project, a job or a hackathon there and the layout, the ball's route and both worlds follow by themselves.
 
 ```ts
 projects: [
@@ -33,6 +33,7 @@ projects: [
     name: "Project name",
     summary: "What it does, in a sentence or two.",
     image: "/project.png",                       // file in src/assets/content/
+    scene: "mic",                                // optional, its 3D model (see below)
     tech: ["TypeScript", "React"],               // optional
     linkPreview: "https://your-live-demo.com",   // optional, shown as "Try it"
     linkSource: "https://github.com/you/repo",   // optional, shown as "Code"
@@ -46,6 +47,7 @@ experience: [
     startDate: "January, 2026",
     endDate: "Present",
     summary: ["One point", "Another point"],
+    scene: "office",                             // optional, its place on the planet
   },
 ],
 
@@ -62,9 +64,11 @@ hackathons: [
 ],
 ```
 
-- The first four projects get the big spots, so order matters.
+- The 3D models for projects are `mic`, `agents`, `ingots`, `pen`, `cross`, `bus`, `frame`, `windows`, `oasis` and `tiles`. Without `scene`, the project's picture goes up on a big board.
+- The places for jobs are `office`, `restaurant` and `farm`. Without `scene`, a job gets a clubhouse with a flag. The sign shows the short name of the company, or what was built there.
+- To make a new model, add a function to `src/lib/run/worlds/acts.ts` (projects) or `places.ts` (jobs) and its name to `src/types/index.ts`.
 - Put pictures in `src/assets/content/` and refer to them as `"/name.png"`. They are resized at build time.
-- Project pictures are cut to a hexagon, so keep the subject in the middle. The current ones are 1600 × 1386 px.
+- Project pictures are for the flat version of the page and are cut to a hexagon, so keep the subject in the middle. The current ones are 1600 × 1386 px.
 - To play a GIF as video, add `public/media/<name>.webm`, `.mp4` and a `.webp` still, and list the name in `src/lib/media.ts`.
 - The resume is the PDF named in `SITE_CONFIG.resume`.
 - The number printed on the ball is `hero.shirtNumber`.
@@ -89,8 +93,12 @@ Built with [Astro](https://astro.build), [Tailwind CSS](https://tailwindcss.com)
 |------|-----|
 | `src/lib/run/stage.ts` | Scene, camera moves and the frame loop |
 | `src/lib/run/route.ts` | The ball's path, read from `<i data-ball>` markers in the sections |
-| `src/lib/run/panels.ts` | The 32 panels of the ball, curved or flat |
-| `src/lib/run/shell.ts` | Panels leaving, landing as pictures and coming back |
+| `src/lib/run/worlds/planet.ts` | Experience: the planet, with its places in `places.ts` |
+| `src/lib/run/worlds/hive.ts` | Projects: the hexagons, with the models in `acts.ts` |
+| `src/lib/run/worlds/tour.ts` | What you see where while scrolling through a world |
+| `src/lib/run/worlds/kit.ts` | Shapes and materials the models are built from |
+| `src/lib/run/panels.ts` | The 32 panels of the ball |
+| `src/lib/run/shell.ts` | Panels bursting off the ball and coming back |
 | `src/lib/run/letters.ts` | Letters that get shoved aside and spring back |
 | `src/lib/run/goal.ts` | Goal, net and shots |
 | `src/lib/run/trail.ts` | The painted line |
@@ -98,5 +106,6 @@ Built with [Astro](https://astro.build), [Tailwind CSS](https://tailwindcss.com)
 | `src/lib/fit.ts` | Fits every painted word to the full width at build time |
 
 - Text is always real HTML. The 3D camera and the page's CSS perspective are the same camera, so both line up.
-- The 3D code loads after the page. Nothing is drawn while nothing moves.
+- A world starts with exactly the page's own view of the ball, so the change from page to world can't be seen.
+- The 3D code loads after the page, the worlds after the ball. Outside the worlds, nothing is drawn while nothing moves.
 - With reduced motion, no JavaScript or no WebGL 2, the page is flat, shorter and complete, and three.js is never downloaded.
