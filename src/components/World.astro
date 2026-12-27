@@ -71,6 +71,10 @@ const length = screens(name, stops);
     pointer-events: none;
   }
 
+  .run .track [data-card] {
+    width: min(38%, 44rem);
+  }
+
   .run .world [data-card][data-on] {
     pointer-events: auto;
   }
@@ -97,6 +101,10 @@ const length = screens(name, stops);
       right: var(--side);
       width: auto;
       align-content: start;
+    }
+
+    .run .track [data-card] {
+      width: auto;
     }
 
     .run .planet [data-card] {

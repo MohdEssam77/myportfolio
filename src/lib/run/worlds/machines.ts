@@ -716,7 +716,7 @@ const town: Build = (k, on) => {
   const top = 0.33 + 1.57 * 0.66 + B;
   const a0 = drive(0);
   return {
-    back: "#7cc7f7", ink: true, rail: k.white, pitch: 24, look: 2.1,
+    back: "#7cc7f7", ink: true, rail: k.white, pitch: 24, look: 1.7,
     into: [[-13, 2, 0], [-10.8, 3.8, 0.3], [-8.4, 3.9, 1], [-6, 3, 1.7]],
     seat: [Math.cos(a0) * R, top, Math.sin(a0) * R],
     out: [[-1.4, 1.4, 5.4], [1.4, 1, 6], [4.4, 1, 5.2], [6.8, 1.6, 3.4], ...loop(9.2, 1.3, 1.6, 1.3).slice(1), [11.8, 2, 0.2], [13, 2, 0]],

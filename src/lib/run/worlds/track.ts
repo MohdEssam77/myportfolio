@@ -116,7 +116,11 @@ const layRail = (parent: Group, m: Machine, k: Kit, look: Material) => {
   });
 
   // What is left of the way in while the ball stays: clear of the words.
-  const clear = points.findIndex((p) => p.x > -6.3) * step;
+  // A stub too short to look like a rail goes as well.
+  const clear = [-5.3, -4.2].map((x) => {
+    const i = points.findIndex((p) => p.x > x);
+    return ((seat - i) * step - (m.gap?.[0] ?? 0) < 1.8 ? seat : i) * step;
+  });
 
   return {
     length,
@@ -323,7 +327,7 @@ export const createTrack = (projects: Project[], environment: Texture): World =>
     // so it is never in the way of the words.
     const ahead = d + 11 * ramp(inside, 0.06, 0.4);
     const { rail: under } = stations[station];
-    const behind = mix(tall || d > under.seat + 1 ? d - 9 : Math.max(d - 4.6, under.clear), d - 9, between);
+    const behind = mix(tall || d > under.seat + 1 ? d - 9 : Math.max(d - 4.6, under.clear[W / H > 1.5 && W >= 1400 ? 0 : 1]), d - 9, between);
     stations.forEach(({ rail }, i) => {
       if (i === station) rail.show(behind, ahead);
       else if (i === station - 1) rail.show(behind + rail.length, rail.length);
@@ -335,7 +339,7 @@ export const createTrack = (projects: Project[], environment: Texture): World =>
     // ------------------------------------------------ the camera
     tilt = tilt.map((v, i) => v + ((m.mouse ? (i ? m.mouse.y : m.mouse.x) : 0) - v) * Math.min(1, dt * 3));
     shot.target.set(middle + 0.2, 0, mix(stations[j].machine.look ?? 2.95, stations[n].machine.look ?? 2.95, w)).lerp(ball, Math.max(between * 0.92, 1 - smooth(clamp01(inside * 1.25 - 0.25))));
-    const fit = tall ? 11 / Math.max(0.42, W / H) : 11.4 * Math.max(1, (1.5 * H) / W);
+    const fit = tall ? 11 / Math.max(0.42, Math.min(0.58, W / H)) : 11.4 * Math.max(1, (1.66 * H) / W) * Math.max(1, Math.min(1.08, 1440 / W));
     shot.size = mix(fit, tall ? 17 : 10, between);
     shot.pitch = mix(mix(stations[j].machine.pitch ?? 13, stations[n].machine.pitch ?? 13, w), 20, between) - tilt[1] * 3;
     shot.yaw = mix(-9 + Math.sin(clock * 0.3) * 2.5 + tilt[0] * 7, -27, between);
