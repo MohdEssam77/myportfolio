@@ -14,7 +14,12 @@ export default defineConfig({
     // The ball is loaded after the page. Without this list, the dev server only
     // discovers these packages during the first visit.
     optimizeDeps: {
-      include: ["lenis", "three", "three/examples/jsm/utils/BufferGeometryUtils.js"],
+      include: [
+        "lenis",
+        "three",
+        "three/examples/jsm/geometries/RoundedBoxGeometry.js",
+        "three/examples/jsm/utils/BufferGeometryUtils.js",
+      ],
     },
   },
 });
