@@ -5,10 +5,9 @@ import {
   Color,
   DirectionalLight,
   Group,
-  LatheGeometry,
   Mesh,
-  MeshPhysicalMaterial,
   NeutralToneMapping,
+  PCFShadowMap,
   PerspectiveCamera,
   Plane,
   PlaneGeometry,
@@ -18,13 +17,16 @@ import {
   Vector2,
   Vector3,
   WebGLRenderer,
+  type Object3D,
 } from "three";
 import { createGoal, kickTo, type Shot } from "./goal";
 import { createLetters } from "./letters";
-import { GOLD, materials, shadowMaterial, surroundings } from "./looks";
+import { materials, shadowMaterial, surroundings } from "./looks";
 import { ballRadius, measureRoute, type Route } from "./route";
-import { createShell, type Slot } from "./shell";
+import { createShell } from "./shell";
 import { createTrail } from "./trail";
+import { createTour, type Tour } from "./worlds/tour";
+import type { Move, World } from "./worlds/types";
 
 // Keep in step with the first-paint transform in Hero.astro.
 const CAMERA = { distance: 1.5, tilt: 53, lift: 0.12, shift: 0.19 };
@@ -40,6 +42,8 @@ export const startRun = (canvas: HTMLCanvasElement) => {
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1.02;
   renderer.setClearColor(new Color(0), 0);
+  renderer.shadowMap.enabled = true; // only the worlds have real shadows
+  renderer.shadowMap.type = PCFShadowMap;
   // Asking for shader logs makes the browser wait for the graphics card.
   renderer.debug.checkShaderErrors = import.meta.env.DEV;
 
@@ -56,7 +60,7 @@ export const startRun = (canvas: HTMLCanvasElement) => {
   rig.add(sun, sun.target);
 
   const look = materials(renderer, document.querySelector<HTMLElement>("[data-number]")?.dataset.number ?? "");
-  const shell = createShell(look, renderer);
+  const shell = createShell(look);
   const goal = createGoal();
   floor.add(goal.group, shell.group);
 
@@ -70,21 +74,12 @@ export const startRun = (canvas: HTMLCanvasElement) => {
   };
   const cast = makeShadow();
   const contact = makeShadow();
-  const loose = Array.from({ length: 12 }, makeShadow);
-  loose.forEach((m) => (m.material.uniforms.uHex.value = 1));
-
-  // Training cones for the slalom.
-  const coneShape = new LatheGeometry(
-    [[0.42, 0.42], [0.5, 0.46], [0.6, 0.4], [1, 0.05], [1, 0], [0.9, 0], [0.42, 0.36]].map(([x, y]) => new Vector2(x, y)),
-    48,
-  );
-  coneShape.rotateX(Math.PI / 2);
-  const coneLook = new MeshPhysicalMaterial({ color: GOLD, roughness: 0.42, clearcoat: 0.3, side: 2 });
-  let cones: { mesh: Mesh; shadow: ReturnType<typeof makeShadow>; x: number; y: number }[] = [];
 
   const letters = createLetters();
   const note = document.querySelector<HTMLElement>("[data-note]");
   const trail = createTrail(field);
+  const worldEls = [...document.querySelectorAll<HTMLElement>("[data-world]")];
+  const tours = worldEls.map(createTour);
 
   let route: Route;
   let R = 1;
@@ -105,25 +100,11 @@ export const startRun = (canvas: HTMLCanvasElement) => {
       return { x: r.left, y: r.top + window.scrollY, w: r.width, h: r.height };
     };
 
-    const slotEls = [...document.querySelectorAll<HTMLElement>("[data-slot]")];
-    const burst = document.querySelector<HTMLElement>("[data-burst]");
-    const burstStop = burst && route.stops.find((s) => burst.contains(s.el));
-    const burstAt = burstStop ? burstStop.s - H * 0.02 : Infinity;
-    const slots: Slot[] = slotEls.map((el, i) => {
-      const b = box(el);
-      const inBurst = !!burst?.contains(el);
-      return {
-        el,
-        x: b.x + b.w / 2,
-        y: b.y + b.h / 2,
-        w: b.w,
-        open: inBurst ? burstAt : b.y + b.h / 2 - H * 0.8,
-        delay: inBurst ? 0.05 * (i % 6) : 0,
-        picture: null,
-      };
-    });
+    tours.forEach((t) => t.measure(route));
+    const last = tours.find((t) => t.name === "hive")?.ends();
     const close = document.querySelector("[data-close]");
-    shell.setLayout(slots, burstAt, close ? box(close).y - H * 0.55 : Infinity);
+    // At the top of the jump that leaves the last project.
+    shell.setLayout(last ? last.out + (last.leave - last.out) * 0.4 : Infinity, close ? box(close).y - H * 0.55 : Infinity);
 
     const finish = route.pins.find((p) => p.name === "finish");
     finish?.ground.style.setProperty("--phase", `${-finish.from}px`);
@@ -138,16 +119,6 @@ export const startRun = (canvas: HTMLCanvasElement) => {
     finishPin = finish;
     pageEnd = root.scrollHeight - window.innerHeight;
 
-    cones.forEach(({ mesh, shadow }) => (mesh.removeFromParent(), shadow.removeFromParent()));
-    cones = [...document.querySelectorAll("[data-cone]")].map((el) => {
-      const b = box(el);
-      const mesh = new Mesh(coneShape, coneLook);
-      mesh.scale.setScalar(R * 0.42);
-      floor.add(mesh);
-      const shadow = makeShadow();
-      shadow.material.uniforms.uAlpha.value = 0.3;
-      return { mesh, shadow, x: b.x, y: b.y };
-    });
     root.classList.remove("measuring");
 
     places = [...document.querySelectorAll<HTMLElement>("[data-place]")].map((el) => ({
@@ -190,9 +161,6 @@ export const startRun = (canvas: HTMLCanvasElement) => {
   let lastStop = -1;
   const axis = new Vector3();
   const turn = new Quaternion();
-  const floorPoint = (x: number, y: number, z: number, out: Vector3) =>
-    out.set(x - route.W / 2, route.H / 2 - (y - scroll), z);
-  const seen = (y: number) => y - scroll > -route.H * 0.4 && y - scroll < route.H * 1.5;
 
   // The drop: three bounces, then still. Height in ball sizes over time.
   const FALL = [
@@ -347,7 +315,16 @@ export const startRun = (canvas: HTMLCanvasElement) => {
     }
     for (const p of places) p.el.classList.toggle("hit", s >= p.s - 4);
 
-    if (shell.update(s, dt, ball, spin, r, floorPoint, seen)) busy = true;
+    tours.forEach((t) => t.show(s));
+    const tour = !shot && tours.find((t) => t.world && t.inside(s));
+    if (tour) {
+      trail.update(s, scroll);
+      visit(tour, tour.world!, dt);
+      return true;
+    }
+    if (abroad) comeHome();
+
+    if (shell.update(s, dt, ball, spin, r)) busy = true;
     if (letters.update(ball.x + W / 2, H / 2 - ball.y, r, ball.z - r, scroll, dt)) busy = true;
     trail.update(s, scroll);
 
@@ -362,8 +339,8 @@ export const startRun = (canvas: HTMLCanvasElement) => {
     sun.position.set(-lx, -ly, 1).multiplyScalar(1000);
     sun.color.setHSL(0.115 - day * 0.02, 0.5 + day * 0.45, 0.93 - day * 0.13);
     const long = Math.hypot(lx, ly);
-    const throwShadow = (m: ReturnType<typeof makeShadow>, wx: number, wy: number, height: number, size: number, alpha: number, thin = false) => {
-      const stretch = thin ? 1 : Math.sqrt(1 + long * long);
+    const throwShadow = (m: ReturnType<typeof makeShadow>, wx: number, wy: number, height: number, size: number, alpha: number) => {
+      const stretch = Math.sqrt(1 + long * long);
       const blur = 0.05 + Math.min(0.34, (height / size) * 0.05);
       m.position.set(wx + lx * height, wy + ly * height, 0.4);
       m.rotation.z = Math.atan2(ly, lx);
@@ -384,25 +361,6 @@ export const startRun = (canvas: HTMLCanvasElement) => {
     contact.material.uniforms.uBlur.value = 0.42;
     contact.material.uniforms.uAlpha.value = 0.5 * low;
 
-    let used = 0;
-    for (const p of shell.pieces) {
-      if (used >= loose.length || !p.slot || p.out <= 0 || p.out >= 1) continue;
-      const m = loose[used++];
-      const size = p.mesh.scale.x * 0.4035;
-      throwShadow(m, p.mesh.position.x, p.mesh.position.y, Math.max(1, p.mesh.position.z), size, 0.36 * smooth(clamp01(p.out * 2)), true);
-      m.rotation.z = 0;
-    }
-    for (; used < loose.length; used++) loose[used].visible = false;
-
-    for (const c of cones) {
-      const vy = c.y - scroll;
-      c.mesh.visible = c.shadow.visible = vy > -100 && vy < H + 100;
-      if (!c.mesh.visible) continue;
-      floorPoint(c.x, c.y, 0, c.mesh.position);
-      const size = R * 0.42;
-      throwShadow(c.shadow, c.mesh.position.x, c.mesh.position.y, size * 0.22, size * 1.02, 0.42);
-    }
-
     goal.group.visible = !!finish && scroll > finish.from - H * 1.1;
     if (goal.group.visible && finish) {
       const pinY = Math.max(0, finish.from - scroll);
@@ -414,6 +372,100 @@ export const startRun = (canvas: HTMLCanvasElement) => {
 
     renderer.render(scene, camera);
     return busy;
+  };
+
+  // ---------------------------------------------------------------- worlds
+  let abroad: World | null = null;
+  const pointer = new Vector2();
+  const rolled = new Vector2();
+  const move = { light: sun.position, ball: new Vector3(), roll: new Vector2(), floor: 0 } as Move;
+  /** Draws the ball where it is now: on the planet, or among the projects. */
+  const visit = (tour: Tour, world: World, dt: number) => {
+    const { W, H } = route;
+    const { enter, leave } = tour.ends();
+    const phase = tour.phase(s);
+    const spot = route.at(phase.leaving ? leave : enter);
+    Object.assign(move, phase, {
+      screen: { W, H, fullH, tall: W / H < 0.8 },
+      dt,
+      ratio,
+      spot: { x: spot.x + dodge.x, y: spot.y + dodge.y, r: spot.r },
+      mouse: mouse.live ? pointer.set((mouse.x / W) * 2 - 1, 1 - (mouse.y / fullH) * 2) : null,
+    });
+    const arriving = abroad !== world;
+    if (arriving) {
+      abroad?.leave();
+      abroad = world;
+      root.classList.add("abroad");
+      world.scene.add(shell.group, cast, contact);
+    }
+    world.update(move);
+    const R = world.ballRadius;
+    if (!arriving) {
+      const [dx, dy] = [move.roll.x - rolled.x, move.roll.y - rolled.y];
+      const d = Math.hypot(dx, dy);
+      if (d > 1e-5) spin.premultiply(turn.setFromAxisAngle(axis.set(-dy / d, dx / d, 0), Math.min(d / R, 1.2))).normalize();
+    }
+    rolled.copy(move.roll);
+    shell.update(s, dt, move.ball, spin, R);
+
+    // The page's soft shadow hands over to the real one.
+    const soft = 1 - smooth(clamp01(move.k * 5));
+    const height = move.ball.z - R;
+    cast.visible = contact.visible = soft > 0;
+    const lift = Math.max(0, 1 - height / (R * 0.9));
+    [cast, contact].forEach((m, i) => {
+      const [lx, ly] = [sun.position.x, sun.position.y].map((v) => -v / 1000);
+      const reach = i ? R * 0.25 : move.ball.z;
+      m.position.set(move.ball.x + lx * reach, move.ball.y + ly * reach, move.floor + 0.01 + i * 0.002);
+      m.rotation.z = Math.atan2(ly, lx);
+      const size = i ? R * 2.3 : R * 3.2;
+      m.scale.set(i ? size : size * Math.sqrt(1 + lx * lx + ly * ly), size, 1);
+      m.material.uniforms.uRadius.value = i ? 0.5 : 1 / 1.6;
+      m.material.uniforms.uBlur.value = i ? 0.42 : 0.05 + Math.min(0.34, (move.ball.z / R) * 0.05);
+      m.material.uniforms.uAlpha.value = soft * (i ? 0.5 * lift : 0.46 * (1 - Math.min(0.72, (move.ball.z / R) * 0.055)));
+    });
+    const { color, alpha } = world.clear(move);
+    renderer.setClearColor(color, alpha);
+    renderer.render(world.scene, world.camera);
+  };
+  const comeHome = () => {
+    abroad?.leave();
+    abroad = null;
+    root.classList.remove("abroad");
+    floor.add(shell.group, cast, contact);
+    renderer.setClearColor(0, 0);
+    prev.set(NaN, NaN);
+  };
+
+  /** Fetches the worlds once the page is running, and draws everything in them
+   * once, unseen, so nothing stutters on the way in. */
+  const explore = async () => {
+    const pause = () => new Promise<void>((done) => (window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 60)))(() => done(), { timeout: 600 }));
+    const { buildWorld } = await import("./worlds");
+    for (const [i, tour] of tours.entries()) {
+      await pause();
+      if (gone) return;
+      const world = buildWorld(tour.name, worldEls[i], scene.environment!);
+      // The ball looks different in this light, so it is prepared as well.
+      const guest = shell.group.clone();
+      guest.traverse((o) => (o.visible = true));
+      world.scene.add(guest);
+      await renderer.compileAsync(world.scene, world.camera);
+      const culled: Object3D[] = [];
+      world.scene.traverse((o) => o.frustumCulled && culled.push(o) && (o.frustumCulled = false));
+      for (const one of world.all) {
+        await pause();
+        if (gone) return;
+        world.all.forEach((stop) => stop.forEach((o) => (o.visible = stop === one)));
+        renderer.render(world.scene, world.camera);
+        frame(0);
+      }
+      guest.removeFromParent();
+      culled.forEach((o) => (o.frustumCulled = true));
+      tour.world = world;
+      wake();
+    }
   };
 
   // ---------------------------------------------------------------- shooting
@@ -593,21 +645,19 @@ export const startRun = (canvas: HTMLCanvasElement) => {
     });
     if (note) note.style.opacity = note.style.visibility = "";
     letters.reset();
+    tours.forEach((t) => t.reset());
     trail.remove();
     canvas.remove();
-    root.classList.remove("run");
+    root.classList.remove("run", "abroad");
   });
 
   // Every material is prepared before the ball drops, so nothing stutters when
-  // the goal or the first picture appears.
-  const sample = shell.sample();
-  floor.add(sample);
+  // the goal appears.
   goal.group.visible = true;
   void renderer.compileAsync(scene, camera).then(() => {
-    sample.removeFromParent();
     ready = true;
     wake();
-    (window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 400)))(() => void shell.preload());
+    explore().catch((error) => console.warn("The ball stays on the page:", error));
   });
   return { shoot };
 };

@@ -1,0 +1,125 @@
+---
+// A list that becomes a journey: with the 3D ball running, the section stands
+// still while the ball travels through a world with one stop per item. Without
+// it, this is a plain list.
+import { screens, type WorldName } from "@lib/run/worlds/timing";
+
+interface Props {
+  name: WorldName;
+  stops: number;
+}
+
+const { name, stops } = Astro.props;
+const length = screens(name, stops);
+---
+
+<div class:list={["world", name]} data-world data-pin={name} style={`--screens:${length + 1}`}>
+  <div class="view" data-pin-inner data-ground>
+    <i class="spot" data-ball data-at="0.15"></i>
+    <i class="spot" data-ball data-at={length - 0.15}></i>
+    <ol class="stops">
+      <slot />
+    </ol>
+  </div>
+</div>
+
+<style is:global>
+  .world .spot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+  }
+
+  html:not(.run) .world {
+    padding: 8svh var(--side);
+  }
+
+  html:not(.run) .planet .stops {
+    display: grid;
+    gap: 10svh;
+  }
+
+  html:not(.run) .hive .stops {
+    display: grid;
+    gap: 4rem 2rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  }
+
+  .run .world {
+    height: calc(var(--screens) * 100svh);
+  }
+
+  .run .world .view {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+  }
+
+  .run .world [data-card] {
+    position: absolute;
+    top: 5rem;
+    bottom: 2rem;
+    left: var(--side);
+    width: min(41%, 44rem);
+    padding: 0.5rem;
+    margin: -0.5rem;
+    display: grid;
+    align-content: safe center;
+    overflow: clip;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .run .world [data-card][data-on] {
+    pointer-events: auto;
+  }
+
+  .run .hive [data-card]:nth-child(even) {
+    left: auto;
+    right: var(--side);
+  }
+
+  /* Too long for the screen: it scrolls past, softly. */
+  .run .world [data-card][data-long] {
+    mask: linear-gradient(transparent, #000 1.5rem calc(100% - 2.5rem), transparent);
+  }
+
+  @media (max-aspect-ratio: 4/5) {
+    .run .world [data-card],
+    .run .hive [data-card]:nth-child(even) {
+      top: 55svh;
+      bottom: 0.75rem;
+      left: var(--side);
+      right: var(--side);
+      width: auto;
+      align-content: start;
+    }
+
+    .run .planet [data-card] {
+      top: 50svh;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+  }
+
+  @media (max-height: 30rem) {
+    .run .world [data-card] {
+      top: 1rem;
+      bottom: 0.5rem;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+  }
+
+  @media (min-width: 112rem) and (min-height: 56rem) {
+    .run .world [data-card] {
+      font-size: 1.3125rem;
+    }
+  }
+
+  /* In another world the words are in front of everything. */
+  .abroad .run-stage {
+    z-index: 1;
+  }
+</style>

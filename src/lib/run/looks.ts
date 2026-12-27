@@ -136,7 +136,7 @@ export const materials = (renderer: WebGLRenderer, number: string) => {
   };
 };
 
-/** A soft shadow on the grass: a circle, or a flat hexagon for loose panels. */
+/** A soft round shadow on the grass. */
 export const shadowMaterial = () =>
   new ShaderMaterial({
     transparent: true,
@@ -145,16 +145,13 @@ export const shadowMaterial = () =>
       uRadius: { value: 0.5 },
       uBlur: { value: 0.1 },
       uAlpha: { value: 0.4 },
-      uHex: { value: 0 },
     },
     vertexShader: "varying vec2 p; void main(){ p = position.xy * 2.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
     fragmentShader: `
       varying vec2 p;
-      uniform float uRadius, uBlur, uAlpha, uHex;
+      uniform float uRadius, uBlur, uAlpha;
       void main(){
-        vec2 q = abs(p);
-        float d = mix(length(p), max(q.y / .866, q.x + q.y * .5774), uHex);
-        float a = uAlpha * (1. - smoothstep(uRadius - uBlur, uRadius + uBlur, d));
+        float a = uAlpha * (1. - smoothstep(uRadius - uBlur, uRadius + uBlur, length(p)));
         gl_FragColor = vec4(vec3(0., .07, .03), a);
       }`,
   });

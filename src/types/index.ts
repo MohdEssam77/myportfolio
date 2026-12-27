@@ -35,6 +35,8 @@ export interface ExperienceProps {
   startDate: string;
   endDate: string;
   summary: string | string[];
+  /** The place it gets on the planet. Without one: a clubhouse with a flag. */
+  scene?: "office" | "restaurant" | "farm";
 }
 
 export interface ProjectProps {
@@ -45,6 +47,8 @@ export interface ProjectProps {
   tech?: string[];
   linkPreview?: string;
   linkSource?: string;
+  /** What rises out of the pitch. Without one: a board with the image. */
+  scene?: "mic" | "agents" | "ingots" | "pen" | "cross" | "bus" | "frame" | "windows" | "oasis" | "tiles";
 }
 
 export interface HackathonProps {

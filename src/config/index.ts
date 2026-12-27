@@ -37,6 +37,7 @@ export const SITE_CONTENT: SiteContent = {
       position: "Fullstack Developer",
       startDate: " September, 2025",
       endDate: "Present",
+      scene: "office",
       summary: [
         "Developing user-facing UI features and backend automation for application.",
         "Designing and implementing backend APIs and data workflows supporting intelligent automation.",
@@ -48,6 +49,7 @@ export const SITE_CONTENT: SiteContent = {
       position: "Software Engineering Lab Teaching Assistant",
       startDate: "August, 2026",
       endDate: "November, 2026",
+      scene: "restaurant",
       summary: [
         "Architected and developed Saar la carte, a comprehensive restaurant simulation platform with end-to-end workflows, including environment management, customer interactions, order processing, service delivery, and incident handling.",
         "Mentored students through the complete software engineering lifecycle, providing guidance on system design, implementation, testing strategies, and debugging techniques across multiple project phases.",
@@ -59,6 +61,7 @@ export const SITE_CONTENT: SiteContent = {
       position: "Software Engineering Lab (Internship / Project-Based Course)",
       startDate: "August, 2025",
       endDate: "October, 2025",
+      scene: "farm",
       summary: [
         "Built SaarValley, a full simulation platform modeling farming workflows end-to-end (environment, animals, machines, harvesting, incidents).",
         "Owned the software lifecycle: requirements, system design, implementation and testing",
@@ -73,6 +76,7 @@ export const SITE_CONTENT: SiteContent = {
       linkPreview: "https://mohdessam77.github.io/abdoh_the_assistant/",
       linkSource: "https://github.com/MohdEssam77/abdoh_the_assistant",
       image: "/project-abdoh.webp",
+      scene: "mic",
       tech: ["Python", "JavaScript", "Claude", "Speech recognition", "ONNX Runtime", "MCP", "GitHub Actions"],
     },
     {
@@ -81,6 +85,7 @@ export const SITE_CONTENT: SiteContent = {
       linkPreview: "https://mohdessam77.github.io/abdoh_the_assistant/codoh/",
       linkSource: "https://github.com/MohdEssam77/abdoh_the_assistant",
       image: "/project-codoh.webp",
+      scene: "agents",
       tech: ["Python", "JavaScript", "Claude", "LLM agents", "OpenRouter"],
     },
     {
@@ -89,6 +94,7 @@ export const SITE_CONTENT: SiteContent = {
       linkPreview: "https://metalpulse-production-941e.up.railway.app/",
       linkSource: "https://github.com/MohdEssam77/MetalPulse",
       image: "/project-metalpulse.webp",
+      scene: "ingots",
       tech: ["TypeScript", "React", "Node.js", "Supabase", "PostgreSQL", "Gemini", "Tailwind CSS", "Docker"],
     },
     {
@@ -97,6 +103,7 @@ export const SITE_CONTENT: SiteContent = {
       linkPreview: "https://inkedin-gamma.vercel.app/",
       linkSource: "https://github.com/MohdEssam77/Inkedin",
       image: "/project-inkedin.webp",
+      scene: "pen",
       tech: ["TypeScript", "React", "Tailwind CSS", "Framer Motion", "Gemini"],
     },
     {
@@ -105,6 +112,7 @@ export const SITE_CONTENT: SiteContent = {
       linkPreview: "https://innosuisse-startupticker-dp5myu4aawkhwuopq74ev9.streamlit.app/",
       linkSource: "https://github.com/MohdEssam77/innosuisse-startupticker",
       image: "/project-swissinsight.webp",
+      scene: "cross",
       tech: ["Python", "SPARQL", "Knowledge graphs", "Gemini", "Streamlit", "Web scraping"],
     },
     {
@@ -112,6 +120,7 @@ export const SITE_CONTENT: SiteContent = {
       summary: "Optimizing Neumarkt's bus network through data-driven performance and mathematical modeling.",
       linkSource: "https://github.com/MohdEssam77/DreamTransport",
       image: "/project-dreamtransport.webp",
+      scene: "bus",
       tech: ["Python", "Pandas", "SQLite", "Route optimisation", "Jupyter"],
     },
     {
@@ -119,6 +128,7 @@ export const SITE_CONTENT: SiteContent = {
       summary: "Used YOLOv11 and Gemini API to analyze construction blueprints, reducing analysis time by 90%",
       linkSource: "https://github.com/MohdEssam77/Klebl-AI",
       image: "/project-kleblai.webp",
+      scene: "frame",
       tech: ["Python", "YOLOv11", "Computer vision", "Gemini"],
     },
     {
@@ -126,6 +136,7 @@ export const SITE_CONTENT: SiteContent = {
       summary: "AI assistant capable of code execution, file operations, browsing, and searches.",
       linkSource: "https://github.com/MohdEssam77/UdS_Operator",
       image: "/project-udsop.webp",
+      scene: "windows",
       tech: ["Python", "LLM agents", "Browser automation", "Tkinter"],
     },
     {
@@ -133,6 +144,7 @@ export const SITE_CONTENT: SiteContent = {
       summary: "Hackathon-winning real-time voice enhancement and conversational memory system with speaker recognition, designed under strict latency and privacy constraints.",
       linkSource: "https://github.com/MohdEssam77/Voice_Oasis",
       image: "/project-voiceoasis.webp",
+      scene: "oasis",
       tech: ["Python", "PyTorch", "SpeechBrain", "Speech recognition", "Azure AI", "OpenAI", "Flask", "WebSockets"],
     },
     {
@@ -140,6 +152,7 @@ export const SITE_CONTENT: SiteContent = {
       summary: "Wordle is a game similar to Mastermind. The goal is to guess a word in as few attempts as possible. It also supports Quantum Wordle (putting a quantum twist on the game).",
       linkSource: "https://github.com/MohdEssam77/Q-Wordle",
       image: "/project-qwordle.webp",
+      scene: "tiles",
       tech: ["C", "Python", "Make"],
     }
   ],

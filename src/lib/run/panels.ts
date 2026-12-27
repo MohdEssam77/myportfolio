@@ -76,8 +76,7 @@ const GAP = 0.986;
 const THICK = 0.05;
 
 /**
- * One panel, centred on its own middle. The base shape curves with the ball;
- * morph target 0 is the same panel lying flat.
+ * One panel, centred on its own middle.
  * Groups: 0 leather, 1 the inside, 2 the cut edge.
  */
 export const panelGeometry = (kind: Seat["kind"]) => {
@@ -88,7 +87,6 @@ export const panelGeometry = (kind: Seat["kind"]) => {
   const n = rim.length;
 
   const curved: number[] = [];
-  const flat: number[] = [];
   const uv: number[] = [];
   const shade: number[] = [];
   const index: number[] = [];
@@ -97,10 +95,9 @@ export const panelGeometry = (kind: Seat["kind"]) => {
   // Leather dips into the seam near the edge.
   const dip = (t: number) => 0.042 * Math.max(0, (t - 0.72) / 0.28) ** 2.4;
   const at = new Vector3();
-  const point = (p: Vector2, t: number, r: number, z: number, dark: number) => {
+  const point = (p: Vector2, t: number, r: number, dark: number) => {
     at.set(p.x * t, p.y * t, height).normalize().multiplyScalar(r);
     curved.push(at.x, at.y, at.z - 1);
-    flat.push(p.x * t, p.y * t, z);
     uv.push(0.5 - (p.x * t) / (2 * radius), 0.5 + (p.y * t) / (Math.sqrt(3) * radius));
     shade.push(dark, dark, dark);
   };
@@ -108,11 +105,11 @@ export const panelGeometry = (kind: Seat["kind"]) => {
   const cap = (inside: boolean) => {
     const base = curved.length / 3;
     const start = index.length;
-    RINGS.forEach((t, r) =>
+    RINGS.forEach((t) =>
       rim.forEach((p) =>
         inside
-          ? point(p, t, 1 - THICK - dip(1) * 0.2, -THICK, 1)
-          : point(p, t, 1 - dip(t), 0.012 - dip(t) * 0.6, 1 - 0.6 * Math.max(0, (t - 0.9) / 0.1) ** 1.5),
+          ? point(p, t, 1 - THICK - dip(1) * 0.2, 1)
+          : point(p, t, 1 - dip(t), 1 - 0.6 * Math.max(0, (t - 0.9) / 0.1) ** 1.5),
       ),
     );
     for (let r = 0; r < RINGS.length - 1; r++)
@@ -131,8 +128,8 @@ export const panelGeometry = (kind: Seat["kind"]) => {
 
   const base = curved.length / 3;
   const start = index.length;
-  rim.forEach((p) => point(p, 1, 1 - dip(1), 0.012 - dip(1) * 0.6, 0.4));
-  rim.forEach((p) => point(p, 1, 1 - THICK - dip(1) * 0.2, -THICK, 0.4));
+  rim.forEach((p) => point(p, 1, 1 - dip(1), 0.4));
+  rim.forEach((p) => point(p, 1, 1 - THICK - dip(1) * 0.2, 0.4));
   for (let i = 0; i < n; i++) {
     const a = base + i;
     const b = base + ((i + 1) % n);
@@ -140,7 +137,6 @@ export const panelGeometry = (kind: Seat["kind"]) => {
   }
   groups.push([start, index.length - start, 2]);
 
-  // Both shapes need their own normals.
   const normals = (positions: number[]) => {
     const g = new BufferGeometry();
     g.setAttribute("position", new BufferAttribute(new Float32Array(positions), 3));
@@ -160,8 +156,6 @@ export const panelGeometry = (kind: Seat["kind"]) => {
   geometry.setAttribute("normal", normals(curved));
   geometry.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
   geometry.setAttribute("color", new BufferAttribute(new Float32Array(shade), 3));
-  geometry.morphAttributes.position = [new BufferAttribute(new Float32Array(flat), 3)];
-  geometry.morphAttributes.normal = [normals(flat)];
   groups.forEach(([a, b, m]) => geometry.addGroup(a, b, m));
   return geometry;
 };

@@ -41,9 +41,10 @@ export const createTrail = (field: HTMLElement) => {
     for (let i = 1; i < pts.length; i++)
       lengths[i] = lengths[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
 
-    // A ball in the air leaves no line.
+    // A ball in the air leaves no line, and neither does one in another world.
     const airborne = (k: number) => {
       const at = start + (k + 0.5) * step;
+      if (route.pins.some((p) => at > p.from && at < p.to)) return true;
       return (route.stops.findLast((p) => p.s <= at)?.hop ?? 0) > 0;
     };
     for (let i = 0; i < pts.length - 1; ) {
