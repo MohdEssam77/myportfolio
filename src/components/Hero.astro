@@ -94,7 +94,7 @@ const { name, summary, player } = Astro.props;
     }
 
     .spot {
-      top: calc(100% + 48svh);
+      top: calc(100% + 40svh);
     }
 
     .turn {
@@ -114,6 +114,21 @@ const { name, summary, player } = Astro.props;
     }
   }
 
+  /* Short phones: the name moves up, so the ball fits above the words. */
+  @media (max-aspect-ratio: 4/5) and (max-height: 48rem) {
+    .ground {
+      padding-bottom: 42svh;
+    }
+
+    .spot {
+      top: calc(100% + 45svh);
+    }
+
+    .note p {
+      font-size: 1rem;
+    }
+  }
+
   .note {
     position: absolute;
     inset: auto 0 0;
@@ -123,6 +138,18 @@ const { name, summary, player } = Astro.props;
     justify-content: space-between;
     gap: 1rem 3rem;
     padding-bottom: clamp(1.25rem, 3.5svh, 2.5rem);
+  }
+
+  /* Phones on their side: one column on each side of the ball. */
+  @media (min-aspect-ratio: 4/3) and (max-height: 30rem) {
+    .note {
+      flex-wrap: nowrap;
+    }
+
+    .note p {
+      max-width: 34vw;
+      font-size: 0.875rem;
+    }
   }
 
   .hint {
