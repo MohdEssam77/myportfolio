@@ -16,7 +16,7 @@ A single 3D football rolls through the page as you scroll. Twice it leaves the p
 |---------|----------|
 | **Kick-off** | Drops onto the grass in front of the name. Scrolling lifts the camera until the pitch is the page, and the ball ploughs through the letters. |
 | **Experience** | The pitch curls up into a small planet at night. The ball rolls around it, and every job is a place that pops up when it arrives: an office built like a full stack, the Saar la carte restaurant, the SaarValley farm. |
-| **Projects** | The pitch breaks into a sea of hexagons. The ball jumps from project to project; each landing sends a wave through the ground and lifts the project out of it, alive and moving. The ball joins in. On the last jump its leather bursts off: it is gold inside. |
+| **Projects** | One long marble run. Every project is a machine that does to the ball what the project really does: Abdoh's logo wakes up and talks when the ball lands on its button, three agents pass it on for Codoh, a crane picks it up, a cable car takes it over the Alps, and Q-Wordle sends it both ways at once. Each has a world of its own colour, which bursts out of the ball on the way there. After the last one the ball's leather flies off: it is gold inside. |
 | **Hackathons** | The golden ball bounces from result to result, and each number turns gold, silver or bronze when it lands. |
 | **About** | The panels fly back and close around the gold. |
 | **Contact** | The page tips back and becomes a real pitch with a goal. Click the goal to shoot. Sending the form scores too. "Watch the replay" plays the whole run backwards. |
@@ -33,7 +33,7 @@ projects: [
     name: "Project name",
     summary: "What it does, in a sentence or two.",
     image: "/project.png",                       // file in src/assets/content/
-    scene: "mic",                                // optional, its 3D model (see below)
+    scene: "voice",                              // optional, its machine (see below)
     tech: ["TypeScript", "React"],               // optional
     linkPreview: "https://your-live-demo.com",   // optional, shown as "Try it"
     linkSource: "https://github.com/you/repo",   // optional, shown as "Code"
@@ -64,11 +64,11 @@ hackathons: [
 ],
 ```
 
-- The 3D models for projects are `mic`, `agents`, `ingots`, `pen`, `cross`, `bus`, `frame`, `windows`, `oasis` and `tiles`. Without `scene`, the project's picture goes up on a big board.
+- The machines for projects are `voice`, `team`, `market`, `post`, `alps`, `town`, `site`, `juggler`, `oasis` and `quantum`. Each also sets the colour of its world. Without `scene`, the project's picture goes up on a big board.
 - The places for jobs are `office`, `restaurant` and `farm`. Without `scene`, a job gets a clubhouse with a flag. The sign shows the short name of the company, or what was built there.
-- To make a new model, add a function to `src/lib/run/worlds/acts.ts` (projects) or `places.ts` (jobs) and its name to `src/types/index.ts`.
+- To make a new one, add a function to `src/lib/run/worlds/machines.ts` (projects) or `places.ts` (jobs) and its name to `src/types/index.ts`.
 - Put pictures in `src/assets/content/` and refer to them as `"/name.png"`. They are resized at build time.
-- Project pictures are for the flat version of the page and are cut to a hexagon, so keep the subject in the middle. The current ones are 1600 × 1386 px.
+- Project pictures are for the flat version of the page and are cut to 1600 × 1386 px, so keep the subject in the middle.
 - To play a GIF as video, add `public/media/<name>.webm`, `.mp4` and a `.webp` still, and list the name in `src/lib/media.ts`.
 - The resume is the PDF named in `SITE_CONFIG.resume`.
 - The number printed on the ball is `hero.shirtNumber`.
@@ -94,7 +94,7 @@ Built with [Astro](https://astro.build), [Tailwind CSS](https://tailwindcss.com)
 | `src/lib/run/stage.ts` | Scene, camera moves and the frame loop |
 | `src/lib/run/route.ts` | The ball's path, read from `<i data-ball>` markers in the sections |
 | `src/lib/run/worlds/planet.ts` | Experience: the planet, with its places in `places.ts` |
-| `src/lib/run/worlds/hive.ts` | Projects: the hexagons, with the models in `acts.ts` |
+| `src/lib/run/worlds/track.ts` | Projects: the marble run, with the machines in `machines.ts` |
 | `src/lib/run/worlds/tour.ts` | What you see where while scrolling through a world |
 | `src/lib/run/worlds/kit.ts` | Shapes and materials the models are built from |
 | `src/lib/run/panels.ts` | The 32 panels of the ball |
