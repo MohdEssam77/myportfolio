@@ -196,12 +196,6 @@ export const SITE_CONTENT: SiteContent = {
       and its potential applications in optimization and machine learning. Football player too (in Saar 05)😉.
     `,
     image: "/Mo_big_fr.jpeg",
-    facts: [
-      { when: "2015", what: "First boots. I've played football ever since." },
-      { when: "2023", what: "A-Levels in Computer Science, Mathematics and Physics" },
-      { when: "Oct 2024", what: "Moved to Germany to study at Saarland University" },
-      { when: "2025", what: "Joined PCC as a fullstack developer" },
-    ],
   },
 };
 

@@ -60,5 +60,4 @@ export interface HackathonProps {
 export interface AboutProps {
   description: string;
   image: string;
-  facts: { when: string; what: string }[];
 }
