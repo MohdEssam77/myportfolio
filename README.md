@@ -17,7 +17,7 @@ A single 3D football rolls through the page as you scroll. Everything else is pl
 | **Kick-off** | Drops onto the grass in front of the name. Scrolling lifts the camera until the pitch is the page, and the ball ploughs through the letters. |
 | **Experience** | Slaloms down the left wing, one training cone per job, painting a line behind it. |
 | **Projects** | Its leather panels come off, turn over and land as the project pictures. After four of them the rest burst off at once: the ball is gold inside. |
-| **Hackathons** | The golden ball bounces from result to result, and each number turns gold when it lands. |
+| **Hackathons** | The golden ball bounces from result to result, and each number turns gold, silver or bronze when it lands. |
 | **About** | The panels fly back and close around the gold. |
 | **Contact** | The page tips back and becomes a real pitch with a goal. Click the goal to shoot. Sending the form scores too. "Watch the replay" plays the whole run backwards. |
 

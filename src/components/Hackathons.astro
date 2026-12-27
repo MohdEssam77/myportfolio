@@ -21,7 +21,9 @@ const place = (rank = "") => rank.match(/\d+/)?.[0] ?? (/win/i.test(rank) ? "1" 
           <div class="number">
             <p class="place" data-place>
               <span class="sr-only">{rank}</span>
-              <span aria-hidden="true">{place(rank)}</span>
+              <span class="digit" data-medal={place(rank)} aria-hidden="true">
+                {place(rank)}
+              </span>
               <i class="touch" data-ball data-r="0.95" data-hop="1" />
             </p>
           </div>
@@ -150,13 +152,37 @@ const place = (rank = "") => rank.match(/\d+/)?.[0] ?? (/win/i.test(rank) ? "1" 
     font-stretch: 100%;
     line-height: 0.6875;
     font-variant-numeric: lining-nums;
-    color: var(--color-gold);
-    transition: color 250ms;
+  }
+
+  /* First is gold, second silver, third bronze: the medal shines through where
+     the white paint goes clear. The padding leaves room for round digits. */
+  .digit {
+    display: inline-block;
+    margin: -0.05em;
+    padding: 0.05em;
+    background: var(--medal, none) text;
+    transition: color 300ms;
+  }
+
+  .digit[data-medal="1"] {
+    --medal: linear-gradient(165deg, #ffe07a 20%, #ffc21f 55%, #f0a800 90%);
+  }
+
+  .digit[data-medal="2"] {
+    --medal: linear-gradient(165deg, #eef2f5 15%, #b4bec6 55%, #8f9ba5 90%);
+  }
+
+  .digit[data-medal="3"] {
+    --medal: linear-gradient(165deg, #ffbf8a 15%, #e08b4a 55%, #bd6524 90%);
+  }
+
+  .digit:is([data-medal="1"], [data-medal="2"], [data-medal="3"]) {
+    color: transparent;
   }
 
   /* White until the ball lands on it. */
-  :global(.run) .place:not(.hit) {
-    color: inherit;
+  :global(.run) .place:not(.hit) .digit {
+    color: var(--color-line);
   }
 
   /* The middle of the number. */
