@@ -1,29 +1,12 @@
 ---
-import Scoreboard from "@components/Scoreboard.astro";
-import "lenis/dist/lenis.css";
-import "@fontsource/be-vietnam-pro";
-import "@fontsource/big-shoulders-display/latin-700";
-import "@fontsource/big-shoulders-display/latin-900";
-import "@fontsource/jetbrains-mono/latin-400";
-import "@fontsource/jetbrains-mono/latin-500";
 import { SITE_CONFIG } from "@config";
-import Footer from "@components/Footer.astro";
-import Stadium from "@components/Stadium.astro";
-import PenaltyGame from "@components/PenaltyGame.astro";
-import Terminal from "@components/Terminal.astro";
-import PlayerCursor from "@components/PlayerCursor.astro";
-import Highlights from "@components/Highlights.astro";
+import Header from "@components/Header.astro";
+import "lenis/dist/lenis.css";
+import "@fontsource-variable/archivo/wdth.css";
+import archivo from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
+import "../styles/global.css";
 
-const {
-  title,
-  description,
-  siteLogo,
-  navLinks,
-  lang,
-  author,
-  socialLinks,
-  socialImage,
-} = SITE_CONFIG;
+const { title, description, lang, author, socialImage } = SITE_CONFIG;
 
 const canonicalURL = SITE_CONFIG.canonicalURL || (Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.pathname);
 
@@ -31,7 +14,7 @@ const ogImgUrl = socialImage ? new URL(socialImage, canonicalURL).href : null;
 ---
 
 <!doctype html>
-<html lang={lang} class="scroll-pt-24 scroll-smooth motion-reduce:scroll-auto">
+<html lang={lang} class="scroll-smooth motion-reduce:scroll-auto">
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
@@ -40,25 +23,13 @@ const ogImgUrl = socialImage ? new URL(socialImage, canonicalURL).href : null;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
     <script is:inline>
-      (() => {
-        const html = document.documentElement;
-        html.classList.add("js");
-        try {
-          const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-          const home = location.pathname === "/";
-          if (home && !reduced && !sessionStorage.getItem("matchday:kickoff-seen")) {
-            html.dataset.lights = "off";
-            html.classList.add("intro");
-            // Never leave the stadium dark if the intro script fails to load.
-            setTimeout(() => {
-              if (!html.classList.contains("intro")) return;
-              html.classList.remove("intro");
-              html.removeAttribute("data-lights");
-            }, 4000);
-          }
-        } catch {}
-      })();
+      // "run" switches on the scroll-driven layout. Without it (no JavaScript,
+      // reduced motion, no WebGL 2) the page is flat, short and complete.
+      if (window.WebGL2RenderingContext && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("run");
+      }
     </script>
 
     <meta property="og:title" content={title} />
@@ -72,25 +43,19 @@ const ogImgUrl = socialImage ? new URL(socialImage, canonicalURL).href : null;
     <meta property="twitter:description" content={description} />
     {ogImgUrl && <meta property="twitter:image" content={ogImgUrl} />}
   </head>
-  <body class="bg-pitch font-sans text-chalk">
+  <body class="font-sans text-line antialiased">
     <a href="#main" class="skip-link">Skip to content</a>
-    <Stadium />
-    <Scoreboard siteLogo={siteLogo} navLinks={navLinks} />
-    <main id="main" tabindex="-1" class="mx-auto max-w-6xl px-4 outline-none sm:px-6">
+    <Header />
+    <main id="main" tabindex="-1" class="field outline-none">
       <slot />
     </main>
-    <Footer author={author} socialLinks={socialLinks} />
-    <PenaltyGame />
-    <Terminal />
-    <PlayerCursor />
-    <Highlights />
 
     <script>
-      import { initAutoplayVideos, initMagnetic, initReveal, initSmoothScroll } from "@lib/motion";
+      import { initAutoplayVideos, initSmoothScroll } from "@lib/motion";
+      import { run } from "@lib/run";
       initSmoothScroll();
-      initReveal();
-      initMagnetic();
       initAutoplayVideos();
+      void run();
     </script>
   </body>
 </html>

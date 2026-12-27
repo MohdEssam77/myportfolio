@@ -1,0 +1,37 @@
+---
+// A project's picture: its machine, standing still.
+import Media from "./Media.astro";
+
+interface Props {
+  src: string;
+  alt: string;
+  size?: number;
+}
+
+const { src, alt, size = 760 } = Astro.props;
+---
+
+<div class="slot">
+  <div class="panel">
+    <Media
+      src={src}
+      alt={alt}
+      width={size}
+      height={Math.round(size * 0.866)}
+      class="h-full w-full object-cover object-top"
+    />
+  </div>
+</div>
+
+<style>
+  .panel {
+    aspect-ratio: 200 / 173.2;
+    overflow: clip;
+    border-radius: 1.25rem;
+    transition: transform 450ms cubic-bezier(0.3, 1.7, 0.5, 1);
+  }
+
+  .slot:hover .panel {
+    transform: scale(1.02) rotate(-1deg);
+  }
+</style>

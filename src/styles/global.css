@@ -1,243 +1,181 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
-  --font-display: "Big Shoulders Display", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
 
-  /* Matchday palette */
-  --color-pitch: #0a1f17;
-  --color-turf: #12382a;
-  --color-turf-light: #1b4a38;
-  --color-chalk: #e8efe9;
-  --color-floodlight: #c8ff3d;
-  --color-led: #ffb020;
-  --color-muted: #8aa597;
-  --color-card-red: #ff3b3b;
-  --color-card-yellow: #ffd60a;
+  --color-pitch: #00703c;
+  --color-deep: #004f2b;
+  --color-ink: #07170f;
+  --color-line: #ffffff;
+  --color-gold: #ffc93c;
 
-  --text-xs: 0.875rem;
-  --text-xs--line-height: 1.125rem;
-  --text-sm: 1rem;
-  --text-sm--line-height: 1.25rem;
-  --text-base: 1.125rem;
-  --text-base--line-height: 1.625rem;
-  --text-lg: 1.25rem;
-  --text-lg--line-height: 1.75rem;
-  --text-xl: 1.5rem;
-  --text-xl--line-height: 1.813rem;
-  --text-2xl: 1.75rem;
-  --text-2xl--line-height: 2.125rem;
-  --text-3xl: 2rem;
-  --text-3xl--line-height: 2.375rem;
-  --text-4xl: 2.25rem;
-  --text-4xl--line-height: 2.688rem;
-  --text-5xl: 2.5rem;
-  --text-5xl--line-height: 3rem;
-  --text-6xl: 3rem;
-  --text-6xl--line-height: 3.625rem;
-  --text-7xl: 3.75rem;
-  --text-7xl--line-height: 1;
-  --text-8xl: 4.5rem;
-  --text-8xl--line-height: 4.875rem;
-  --text-9xl: 6rem;
-  --text-9xl--line-height: 6.625rem;
-
-  --tracking-tight: -0.25px;
-
+  --breakpoint-3xl: 112rem;
 }
 
-/* Scroll reveal: only hide content when JS is running (html.js) */
-html.js [data-reveal] {
-  opacity: 0;
-  transform: translateY(24px);
-  transition:
-    opacity 700ms ease,
-    transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  transition-delay: var(--reveal-delay, 0ms);
+:root {
+  --side: clamp(1.125rem, 2.8vw, 3.25rem);
+  --band: 11.25rem;
+  /* Mown grass: the only texture on the page. */
+  --mown: repeating-linear-gradient(transparent 0 var(--band), rgb(0 0 0 / 0.055) var(--band) calc(var(--band) * 2));
 }
 
-html.js [data-reveal="left"] {
-  transform: translateX(-32px);
+html {
+  background: var(--color-pitch);
+  scrollbar-color: rgb(255 255 255 / 0.5) var(--color-pitch);
 }
 
-html.js [data-reveal].is-in {
-  opacity: 1;
-  transform: none;
+body {
+  font-size: 1.0625rem;
+  line-height: 1.6;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html.js [data-reveal] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
+.run .field {
+  background: var(--mown);
 }
 
-/* Stadium blackout used by the kick-off intro */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  pointer-events: none;
-  background: #000;
-  opacity: 0;
-  transition: opacity 90ms linear;
-}
-
-html[data-lights="off"] body::after {
-  opacity: 0.94;
-}
-
-/* With a crowd in the stadium the blackout is real: only the page's own
-   content waits in the wings, and the phone torches stay visible. */
-html.stadium-on[data-lights="off"] body::after {
-  opacity: 0;
-}
-
-html.stadium-on :is(#main, #scoreboard, #full-time) {
-  transition: opacity 500ms ease;
-}
-
-html.stadium-on.intro :is(#main, #scoreboard, #full-time) {
-  opacity: 0;
-  transition: none;
-}
-
-/* The pause button stops whatever would otherwise never stop. */
-html.motion-paused
-  :is(
-    .player-card,
-    .ball,
-    .live-dot,
-    .live-pulse,
-    .sound-bars span,
-    .shirt-sway,
-    .link-duo,
-    .marker-dot
-  ),
-html.motion-paused .marker-dot::after {
-  animation-play-state: paused !important;
-}
-
-/* Kick-off buttons */
-.btn-kick {
+.field {
+  overflow-x: clip;
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border-radius: 9999px;
-  padding: 1rem 1.75rem;
-  font-size: var(--text-sm);
-  line-height: 1.25rem;
-  font-weight: 600;
-  transform: translate(var(--mag-x, 0), var(--mag-y, 0));
-  transition:
-    transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color 200ms,
-    color 200ms,
-    box-shadow 200ms;
 }
 
-.btn-kick:active {
-  scale: 0.96;
+.wrap {
+  padding-inline: var(--side);
 }
 
-.btn-primary {
-  background: var(--color-floodlight);
-  color: var(--color-pitch);
-  box-shadow: 0 0 0 0 rgb(200 255 61 / 0.5);
+/* Until Archivo is there, or if it never comes: plain Arial, small enough
+   that no word runs off the pitch. */
+@font-face {
+  font-family: "Painted Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold");
+  font-weight: 100 900;
+  size-adjust: 66%;
 }
 
-.btn-primary:hover {
-  box-shadow: 0 0 32px -4px rgb(200 255 61 / 0.7);
+/* Words are measured against the space they have, not the window, so a
+   scrollbar doesn't push them off the pitch. Only here: some browsers put a
+   container in a layer of its own, and the words of a whole page inside one
+   could never come in front of the ball. */
+.painted-space {
+  container-type: inline-size;
 }
 
-.btn-ghost {
-  color: var(--color-chalk);
-  box-shadow: inset 0 0 0 1.5px rgb(232 239 233 / 0.25);
+.painted {
+  font-family: "Archivo Variable", "Painted Fallback", sans-serif;
+  display: grid;
+  gap: calc(100cqw * 0.024);
+  font-weight: 900;
+  text-transform: uppercase;
+  user-select: none;
 }
 
-.btn-ghost:hover {
-  color: var(--color-floodlight);
-  box-shadow: inset 0 0 0 1.5px var(--color-floodlight);
+/* The line box is exactly as high as the capitals. */
+.painted .line {
+  display: block;
+  white-space: nowrap;
+  font-size: calc(100cqw * var(--fs-n));
+  font-stretch: var(--wd-n);
+  line-height: 0.6875;
 }
 
-html.scroll-locked {
-  overflow: hidden;
+.painted .letter {
+  display: inline-block;
 }
 
-/* "See it on the pitch": a pulsing ring around the card a penalty fact is
-   about. Under reduced motion the ring just stays still. */
-.spotlit {
-  outline: 3px solid var(--color-floodlight);
+@media (max-aspect-ratio: 4/5) {
+  .painted .line {
+    font-size: calc(100cqw * var(--fs-t));
+    font-stretch: var(--wd-t);
+  }
+}
+
+@media (min-aspect-ratio: 19/10) {
+  .painted .line {
+    font-size: calc(100cqw * var(--fs-w));
+    font-stretch: var(--wd-w);
+  }
+}
+
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: rgb(255 255 255 / 0.45);
+  transition: text-decoration-color 200ms;
+}
+
+.link:hover {
+  text-decoration-color: var(--color-gold);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold);
   outline-offset: 4px;
-  animation: spotlit 0.8s ease-in-out 4 alternate;
+  border-radius: 2px;
 }
 
-@keyframes spotlit {
-  to {
-    outline-color: rgb(200 255 61 / 0.35);
-    outline-offset: 10px;
-  }
-}
-
-/* Accessibility. In the base layer so components that style their own
-   focus state (e.g. `outline-none` on the VAR and contract inputs) win. */
-@layer base {
-  :focus-visible {
-    outline: 2px solid var(--color-floodlight);
-    outline-offset: 3px;
-  }
+::selection {
+  background: var(--color-gold);
+  color: var(--color-ink);
 }
 
 .skip-link {
   position: fixed;
-  top: 0.75rem;
-  left: 0.75rem;
-  z-index: 100;
-  border-radius: 0.5rem;
-  background: var(--color-floodlight);
-  padding: 0.6rem 1rem;
-  color: var(--color-pitch);
-  font-weight: 600;
-  transform: translateY(-200%);
+  top: 0;
+  left: 0;
+  z-index: 60;
+  translate: 0 -110%;
+  background: var(--color-line);
+  color: var(--color-ink);
+  padding: 0.75rem 1.25rem;
+  font-weight: 700;
 }
 
-.skip-link:focus-visible {
-  transform: none;
+.skip-link:focus {
+  translate: 0 0;
 }
 
-::selection {
-  background: var(--color-floodlight);
-  color: var(--color-pitch);
+/* While the ball measures the page nothing may be tilted. */
+.measuring [data-ground] {
+  transform: none !important;
 }
 
-/* Reduced-motion safety net: anything that slips past a component's own
-   guard ends instantly instead of moving. Audited with getAnimations(). */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-  }
+.trail {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
 }
 
-/* Dark native scrollbars for the page; overlays scroll without a visible bar. */
-html {
-  color-scheme: dark;
-  scrollbar-color: rgb(200 255 61 / 0.35) #08170f;
+.trail svg {
+  position: absolute;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-line);
+  stroke-width: 3;
+  stroke-linecap: round;
 }
 
-dialog,
-dialog * {
-  scrollbar-width: none;
+/* The ball rolls over the page, never in the way of a click. */
+.run-stage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
 }
 
-dialog::-webkit-scrollbar,
-dialog *::-webkit-scrollbar {
-  display: none;
+/* Bottom to top: pitch, line, words, ball. */
+.field > section {
+  position: relative;
+  z-index: 2;
+}
+
+.field > section:first-of-type {
+  z-index: 0;
+}
+
+body[data-aim] {
+  cursor: crosshair;
 }

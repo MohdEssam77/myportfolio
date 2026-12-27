@@ -1,0 +1,391 @@
+---
+import { SITE_CONFIG, SITE_CONTENT } from "@config";
+import Painted from "./Painted.astro";
+
+const { author, socialLinks, resume } = SITE_CONFIG;
+const { email, phone } = SITE_CONTENT.hero;
+
+const fields: { id: string; label: string; type: "text" | "email" | "tel"; auto: string; required: boolean; wide?: boolean }[] = [
+  { id: "firstName", label: "First name", type: "text", auto: "given-name", required: true },
+  { id: "lastName", label: "Last name", type: "text", auto: "family-name", required: true },
+  { id: "email", label: "Email", type: "email", auto: "email", required: true, wide: true },
+  { id: "phone", label: "Phone (optional)", type: "tel", auto: "tel", required: false, wide: true },
+];
+---
+
+<section id="contact" class="contact">
+  <div class="wrap relative pb-[10svh]">
+    <Painted text="Contact" />
+    <i class="outside" data-ball data-r="0.85"></i>
+  </div>
+  <div class="scene" data-pin="finish">
+    <div class="pin" data-pin-inner>
+      <div class="ground" data-ground>
+        <div class="turf" aria-hidden="true"></div>
+        <div class="box" aria-hidden="true" data-box>
+          <span class="goal-line"></span>
+          <span class="penalty"></span>
+          <span class="six"></span>
+          <span class="dot"></span>
+          <b class="goal" data-goal></b>
+          <i class="spot" data-ball data-at="0" data-r="0.66"></i>
+          <i class="spot" data-ball data-at="1" data-r="0.66"></i>
+        </div>
+      </div>
+      <p class="play wrap" data-play>
+        <span role="status" aria-live="polite" data-score>Click the goal to shoot.</span>
+        <button type="button" class="link" data-shoot>Shoot</button>
+      </p>
+    </div>
+  </div>
+
+  <div class="after">
+    <div class="sheet-space">
+      <form id="contact-form" action="/api/contact" method="POST" class="sheet">
+        <h3 class="text-4xl leading-[0.95] font-black text-balance [font-stretch:78%]">
+          The transfer window is open. Make an offer!
+        </h3>
+        <div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-4">
+          {
+            fields.map(({ id, label, type, auto, required, wide }) => (
+              <label class:list={["grid gap-1 text-base font-bold", wide && "col-span-2"]} for={id}>
+                {label}
+                <input class="input" id={id} name={id} type={type} autocomplete={auto} required={required} />
+              </label>
+            ))
+          }
+          <label class="col-span-2 grid gap-1 text-base font-bold" for="message">
+            Message
+            <textarea class="input resize-none" id="message" name="message" rows="3" required></textarea>
+          </label>
+        </div>
+        <button type="submit" class="send" data-submit>Send offer</button>
+        <p class="mt-3 text-base font-semibold" data-result role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <footer class="foot wrap">
+      <p class="flex flex-wrap gap-x-6 gap-y-1 text-lg font-bold">
+        <a class="link" href={`mailto:${email}`}>{email}</a>
+        {phone && <a class="link" href={`tel:${phone.replace(/\s/g, "")}`}>{phone}</a>}
+        {
+          socialLinks.map(({ text, href }) => (
+            <a class="link" href={href} target="_blank" rel="noopener noreferrer">
+              {text}
+            </a>
+          ))
+        }
+        <a class="link" href={resume} target="_blank" rel="noopener">Resume</a>
+        <button type="button" class="link replay" data-replay>Watch the replay</button>
+      </p>
+      <p class="mt-3">© {new Date().getFullYear()} {author}</p>
+    </footer>
+  </div>
+</section>
+
+<style>
+  .scene {
+    position: relative;
+  }
+
+  /* Round the outside of the goal before cutting in. */
+  .outside {
+    position: absolute;
+    left: 3.5%;
+    bottom: -8svh;
+  }
+
+  .pin {
+    display: none;
+  }
+
+  .ground,
+  .turf {
+    position: absolute;
+    inset: 0;
+  }
+
+  .sheet-space {
+    position: relative;
+    display: grid;
+    padding: 0 var(--side) 3rem;
+  }
+
+  .sheet {
+    background: var(--color-line);
+    color: var(--color-ink);
+    padding: clamp(1.25rem, 2vw, 2rem);
+    width: min(100%, 28rem);
+  }
+
+  .input {
+    width: 100%;
+    border: 2px solid rgb(7 23 15 / 0.55);
+    padding: 0.55rem 0.7rem;
+    font-weight: 500;
+    background: transparent;
+  }
+
+  .input:focus-visible {
+    outline: 3px solid var(--color-pitch);
+    outline-offset: 0;
+    border-color: var(--color-pitch);
+  }
+
+  .send {
+    margin-top: 1rem;
+    width: 100%;
+    background: var(--color-ink);
+    color: var(--color-line);
+    padding: 0.85rem 1rem;
+    font-size: 1.25rem;
+    font-weight: 800;
+    transition: background-color 200ms;
+  }
+
+  .send:hover {
+    background: var(--color-pitch);
+  }
+
+  .send:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .foot {
+    position: relative;
+    padding-bottom: 2rem;
+  }
+
+  .play,
+  .replay {
+    display: none;
+  }
+
+  :global(.run) .replay {
+    display: inline;
+    color: var(--color-gold);
+  }
+
+  :global(.run) .play {
+    position: absolute;
+    inset: auto 0 clamp(2rem, 9svh, 6rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.5rem;
+    font-size: clamp(1.75rem, 2.6vw, 2.75rem);
+    font-weight: 900;
+    font-stretch: 80%;
+    line-height: 1.1;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 400ms;
+  }
+
+  :global(.run) .play[data-ready] {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .play button {
+    font-weight: inherit;
+    text-decoration-thickness: 3px;
+  }
+
+  /* The last camera move: the page tips back and turns out to be a pitch. */
+  :global(.run) .scene {
+    height: 240svh;
+  }
+
+  :global(.run) .pin {
+    display: block;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+
+  :global(.run) .turf {
+    background: var(--mown) 0 var(--phase, 0) var(--color-pitch);
+    opacity: 0;
+  }
+
+  :global(.run) .is-live .turf {
+    opacity: 1;
+  }
+
+  :global(.run) .is-tilted .turf {
+    inset: -300svh -160vw -80svh;
+    background-position-y: calc(var(--phase, 0px) + 300svh);
+  }
+
+  /* Penalty area. Its lines are the last ones painted on the page. */
+  .box {
+    --u: min(1svh, 1.25vw);
+    --goal: 27svh;
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 0;
+    height: 100%;
+  }
+
+  .box span {
+    position: absolute;
+    border: 6px solid var(--color-line);
+  }
+
+  .goal-line {
+    left: -200vw;
+    width: 400vw;
+    top: calc(var(--goal) - 6px);
+    height: 0;
+    border-width: 6px 0 0 !important;
+  }
+
+  .penalty {
+    left: calc(-74 * var(--u));
+    width: calc(148 * var(--u));
+    top: calc(var(--goal) - 6px);
+    height: calc(58 * var(--u));
+  }
+
+  .six {
+    left: calc(-49 * var(--u));
+    width: calc(98 * var(--u));
+    top: calc(var(--goal) - 6px);
+    height: calc(21 * var(--u));
+  }
+
+  /* Not painted: it tells the 3D goal how wide and deep to be. */
+  .goal {
+    position: absolute;
+    left: calc(-35 * var(--u));
+    width: calc(70 * var(--u));
+    top: calc(var(--goal) - 18 * var(--u));
+    height: calc(18 * var(--u));
+  }
+
+  .dot {
+    left: -8px;
+    top: calc(var(--goal) + 40 * var(--u) - 8px);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--color-line);
+  }
+
+  .spot {
+    position: absolute;
+    left: 0;
+    top: calc(var(--goal) + 40 * var(--u));
+  }
+
+  .contact {
+    position: relative;
+  }
+
+  .after {
+    position: relative;
+  }
+
+  @media (min-width: 75rem) {
+    .sheet-space {
+      padding-bottom: 0;
+      justify-items: end;
+    }
+
+    /* The offer slides in next to the goal and stays there. */
+    :global(.run) .scene {
+      height: 270svh;
+    }
+
+    :global(.run) .after {
+      position: absolute;
+      inset: auto 0 0;
+      height: 100svh;
+      pointer-events: none;
+    }
+
+    :global(.run) .sheet-space {
+      height: 100%;
+      align-items: center;
+    }
+
+    :global(.run) .sheet,
+    :global(.run) .foot {
+      pointer-events: auto;
+    }
+
+    :global(.run) .foot {
+      position: absolute;
+      inset: auto 0 0;
+      width: fit-content;
+      max-width: calc(100% - 31rem);
+    }
+
+    :global(.run) .play {
+      bottom: 9.5rem;
+    }
+
+    :global(.run) .box {
+      --u: min(1svh, 0.8vw);
+      left: 34%;
+    }
+  }
+
+  @media (max-width: 74.99rem) {
+    .outside {
+      left: 100%;
+    }
+
+    .sheet {
+      width: 100%;
+    }
+
+    .sheet-space {
+      padding-top: 3rem;
+    }
+  }
+</style>
+
+<script>
+  import { replay } from "@lib/motion";
+
+  const score = document.querySelector<HTMLElement>("[data-score]")!;
+  if (matchMedia("(pointer: coarse)").matches) score.textContent = "Tap the goal to shoot.";
+  document.addEventListener("run:score", (e) => {
+    score.textContent = (e as CustomEvent<{ text: string }>).detail.text;
+  });
+  document
+    .querySelector("[data-shoot]")!
+    .addEventListener("click", () => document.dispatchEvent(new CustomEvent("run:shoot")));
+  document.querySelector("[data-replay]")!.addEventListener("click", replay);
+
+  const form = document.getElementById("contact-form") as HTMLFormElement;
+  const result = form.querySelector<HTMLElement>("[data-result]")!;
+  const submit = form.querySelector<HTMLButtonElement>("[data-submit]")!;
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    submit.disabled = true;
+    submit.textContent = "Sending…";
+    result.textContent = "";
+    try {
+      const response = await fetch(form.action, { method: "POST", body: new FormData(form) });
+      const data = await response.json();
+      if (data.success) {
+        document.dispatchEvent(new CustomEvent("run:shoot"));
+        result.textContent = "Goal! Your message is on its way. Thank you.";
+        form.reset();
+      } else {
+        result.textContent = data.message || "The message didn't go out. Please try again.";
+      }
+    } catch {
+      result.textContent = "The message didn't go out. Check your connection and try again.";
+    } finally {
+      submit.disabled = false;
+      submit.textContent = "Send offer";
+    }
+  });
+</script>

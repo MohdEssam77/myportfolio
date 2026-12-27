@@ -1,0 +1,32 @@
+---
+import { fitStyle } from "@lib/fit";
+
+// A word painted across the whole pitch, one box per letter so the ball can
+// shove them around. Screen readers get the plain word.
+interface Props {
+  text: string;
+  as?: "h1" | "h2" | "p";
+  /** Cap height as a share of the width: tall, normal and very wide screens. */
+  ratio?: [number, number, number];
+  class?: string;
+}
+
+const { text, as = "h2", ratio = [0.3, 0.17, 0.13], class: className } = Astro.props;
+const Tag = as;
+const lines: string[] = text.toUpperCase().split(/\s+/);
+---
+
+<div class="painted-space">
+<Tag class:list={["painted", className]} data-painted>
+  <span class="sr-only">{text}</span>
+  {
+    lines.map((line) => (
+      <span class="line" aria-hidden="true" style={fitStyle(line, ratio)}>
+        {[...line].map((letter) => (
+          <span class="letter">{letter}</span>
+        ))}
+      </span>
+    ))
+  }
+</Tag>
+</div>

@@ -6,8 +6,8 @@ export const SITE_CONFIG: SiteConfig = {
   description:
     "Computer Science student at Universität des Saarlandes and a fullstack developer at PersonalClientCare (PCC).",
   lang: "en",
-  siteLogo: "/Mo_small.jpg",
   socialImage: "/og-image.png",
+  resume: "/Halboup_Mohammed.pdf",
   navLinks: [
     { text: "Experience", href: "#experience" },
     { text: "Projects", href: "#projects" },
@@ -29,6 +29,7 @@ export const SITE_CONTENT: SiteContent = {
       "Computer science student at Universität des Saarlandes and a fullstack developer at PersonalClientCare (PCC).",
     email: "mohammedhalboub23@gmail.com",
     phone: "+49 176 74522561",
+    shirtNumber: 17,
   },
   experience: [
     {
@@ -36,6 +37,7 @@ export const SITE_CONTENT: SiteContent = {
       position: "Fullstack Developer",
       startDate: " September, 2025",
       endDate: "Present",
+      scene: "office",
       summary: [
         "Developing user-facing UI features and backend automation for application.",
         "Designing and implementing backend APIs and data workflows supporting intelligent automation.",
@@ -47,6 +49,7 @@ export const SITE_CONTENT: SiteContent = {
       position: "Software Engineering Lab Teaching Assistant",
       startDate: "August, 2026",
       endDate: "November, 2026",
+      scene: "restaurant",
       summary: [
         "Architected and developed Saar la carte, a comprehensive restaurant simulation platform with end-to-end workflows, including environment management, customer interactions, order processing, service delivery, and incident handling.",
         "Mentored students through the complete software engineering lifecycle, providing guidance on system design, implementation, testing strategies, and debugging techniques across multiple project phases.",
@@ -58,6 +61,7 @@ export const SITE_CONTENT: SiteContent = {
       position: "Software Engineering Lab (Internship / Project-Based Course)",
       startDate: "August, 2025",
       endDate: "October, 2025",
+      scene: "farm",
       summary: [
         "Built SaarValley, a full simulation platform modeling farming workflows end-to-end (environment, animals, machines, harvesting, incidents).",
         "Owned the software lifecycle: requirements, system design, implementation and testing",
@@ -71,7 +75,8 @@ export const SITE_CONTENT: SiteContent = {
       summary: "Voice-first personal assistant for Windows. Say “Hey Abdoh” to run your own commands, set timers or play music, with offline speech recognition and Claude for everything else.",
       linkPreview: "https://mohdessam77.github.io/abdoh_the_assistant/",
       linkSource: "https://github.com/MohdEssam77/abdoh_the_assistant",
-      image: "/abdoh.png",
+      image: "/project-abdoh.webp",
+      scene: "voice",
       tech: ["Python", "JavaScript", "Claude", "Speech recognition", "ONNX Runtime", "MCP", "GitHub Actions"],
     },
     {
@@ -79,7 +84,8 @@ export const SITE_CONTENT: SiteContent = {
       summary: "Desktop app that puts real coding agents (Claude Code, Codex, Antigravity, OpenCode) on one team: one model plans, another reviews, a third implements, with every step, diff and command shown. Links up with Abdoh when both run.",
       linkPreview: "https://mohdessam77.github.io/abdoh_the_assistant/codoh/",
       linkSource: "https://github.com/MohdEssam77/abdoh_the_assistant",
-      image: "/codoh.png",
+      image: "/project-codoh.webp",
+      scene: "team",
       tech: ["Python", "JavaScript", "Claude", "LLM agents", "OpenRouter"],
     },
     {
@@ -87,7 +93,8 @@ export const SITE_CONTENT: SiteContent = {
       summary: "Real-time precious metals dashboard with live spot prices, ETF tracking, price alerts, market news, and an AI-powered market analyst chat.",
       linkPreview: "https://metalpulse-production-941e.up.railway.app/",
       linkSource: "https://github.com/MohdEssam77/MetalPulse",
-      image: "/metalPulse.gif",
+      image: "/project-metalpulse.webp",
+      scene: "market",
       tech: ["TypeScript", "React", "Node.js", "Supabase", "PostgreSQL", "Gemini", "Tailwind CSS", "Docker"],
     },
     {
@@ -95,7 +102,8 @@ export const SITE_CONTENT: SiteContent = {
       summary: "Generate engaging, professional LinkedIn posts in seconds. Customize the tone, style, and personality. ",
       linkPreview: "https://inkedin-gamma.vercel.app/",
       linkSource: "https://github.com/MohdEssam77/Inkedin",
-      image: "/inkedin.png",
+      image: "/project-inkedin.webp",
+      scene: "post",
       tech: ["TypeScript", "React", "Tailwind CSS", "Framer Motion", "Gemini"],
     },
     {
@@ -103,42 +111,48 @@ export const SITE_CONTENT: SiteContent = {
       summary: "Natural language query system for Swiss startup data using SPARQL and semantic search",
       linkPreview: "https://innosuisse-startupticker-dp5myu4aawkhwuopq74ev9.streamlit.app/",
       linkSource: "https://github.com/MohdEssam77/innosuisse-startupticker",
-      image: "/swiss.png",
+      image: "/project-swissinsight.webp",
+      scene: "alps",
       tech: ["Python", "SPARQL", "Knowledge graphs", "Gemini", "Streamlit", "Web scraping"],
     },
     {
       name: "DreamTransport",
       summary: "Optimizing Neumarkt's bus network through data-driven performance and mathematical modeling.",
       linkSource: "https://github.com/MohdEssam77/DreamTransport",
-      image: "/dream_transport.gif",
+      image: "/project-dreamtransport.webp",
+      scene: "town",
       tech: ["Python", "Pandas", "SQLite", "Route optimisation", "Jupyter"],
     },
     {
       name: "Klebl AI (Hackathon Winner)",
       summary: "Used YOLOv11 and Gemini API to analyze construction blueprints, reducing analysis time by 90%",
       linkSource: "https://github.com/MohdEssam77/Klebl-AI",
-      image: "/klebl_ai.png",
+      image: "/project-kleblai.webp",
+      scene: "site",
       tech: ["Python", "YOLOv11", "Computer vision", "Gemini"],
     },
     {
       name: "UdS OP (Universal Desktop Assistant)",
       summary: "AI assistant capable of code execution, file operations, browsing, and searches.",
       linkSource: "https://github.com/MohdEssam77/UdS_Operator",
-      image: "/uds_operator.png",
+      image: "/project-udsop.webp",
+      scene: "juggler",
       tech: ["Python", "LLM agents", "Browser automation", "Tkinter"],
     },
     {
       name: "VoiceOasis",
       summary: "Hackathon-winning real-time voice enhancement and conversational memory system with speaker recognition, designed under strict latency and privacy constraints.",
       linkSource: "https://github.com/MohdEssam77/Voice_Oasis",
-      image: "/voice_oasis.png",
+      image: "/project-voiceoasis.webp",
+      scene: "oasis",
       tech: ["Python", "PyTorch", "SpeechBrain", "Speech recognition", "Azure AI", "OpenAI", "Flask", "WebSockets"],
     },
     {
       name: "Q-Wordle",
       summary: "Wordle is a game similar to Mastermind. The goal is to guess a word in as few attempts as possible. It also supports Quantum Wordle (putting a quantum twist on the game).",
       linkSource: "https://github.com/MohdEssam77/Q-Wordle",
-      image: "/qwordle.jpg",
+      image: "/project-qwordle.webp",
+      scene: "quantum",
       tech: ["C", "Python", "Make"],
     }
   ],
