@@ -36,6 +36,8 @@ export interface ProjectProps {
   name: string;
   summary: string;
   image: string;
+  /** What it is built with, most telling first. Shown as tags. */
+  tech?: string[];
   linkPreview?: string;
   linkSource?: string;
 }

@@ -1,0 +1,320 @@
+---
+import { SITE_CONTENT } from "@config";
+import { squadNumber } from "@ui";
+import { dossierOf, shortName } from "@lib/squad/dossier";
+
+// "Hiring? Paste the job ad": the pitch picks the projects that fit it.
+const { projects } = SITE_CONTENT;
+const dossier = dossierOf(SITE_CONTENT);
+const names = projects.map(shortName);
+const numbers = projects.map((_, i) => squadNumber(i));
+
+const samples = [
+  "React, TypeScript, Docker",
+  "Python, computer vision",
+  "AI agents, speech recognition",
+];
+---
+
+<div
+  class="scout-desk mb-8 rounded-2xl border border-chalk/10 p-4 sm:p-5"
+  data-scout-desk
+  data-dossier={JSON.stringify(dossier)}
+  data-names={JSON.stringify(names)}
+  data-numbers={JSON.stringify(numbers)}
+>
+  <form data-scout-form>
+    <label for="scout-ad" class="block font-display text-2xl leading-none font-black text-chalk uppercase"
+      data-scout-title>Hiring? Paste the job ad, see who plays</label
+    >
+    <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end">
+      <textarea
+        id="scout-ad"
+        rows="1"
+        maxlength="20000"
+        spellcheck="false"
+        placeholder="A job ad, or React, Docker…"
+        class="scout-input min-w-0 flex-1 resize-none rounded-xl border border-chalk/20 bg-pitch/80 px-4 py-3 text-base text-chalk outline-none placeholder:text-muted/80 focus:border-floodlight"
+        data-scout-ad></textarea>
+      <button type="submit" class="btn-kick btn-primary shrink-0 justify-center"
+        >Pick the team</button
+      >
+    </div>
+    <div class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 font-mono text-xs text-muted">
+      <span class="mr-1">Try</span>
+      {
+        samples.map((text) => (
+          <button
+            type="button"
+            class="rounded-full px-3 py-1.5 text-left ring-1 ring-chalk/15 hover:text-floodlight hover:ring-floodlight"
+            data-scout-sample
+          >
+            {text}
+          </button>
+        ))
+      }
+      <span class="text-[11px] sm:ml-auto">Read in your browser. Nothing is sent.</span>
+    </div>
+  </form>
+
+  <div class="scout-report" data-scout-report aria-live="polite" hidden></div>
+</div>
+
+<script>
+  import { scrollToElement, scrollToTarget } from "@lib/motion";
+  import { greetedName } from "@lib/stadium/banner";
+  import {
+    lineupLink,
+    linkedTeam,
+    listed,
+    scout,
+    type Dossier,
+    type Report,
+  } from "@lib/squad/scout";
+
+  const desk = document.querySelector<HTMLElement>("[data-scout-desk]");
+  const form = desk?.querySelector<HTMLFormElement>("[data-scout-form]");
+  const ad = desk?.querySelector<HTMLTextAreaElement>("[data-scout-ad]");
+  const paper = desk?.querySelector<HTMLElement>("[data-scout-report]");
+  const dossier: Dossier = JSON.parse(desk?.dataset.dossier ?? "null");
+  const names: string[] = JSON.parse(desk?.dataset.names ?? "[]");
+  const numbers: number[] = JSON.parse(desk?.dataset.numbers ?? "[]");
+
+  const el = (tag: string, className: string, text = "") => {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.textContent = text;
+    return node;
+  };
+  const button = (className: string, text: string, onClick: () => void) => {
+    const node = el("button", className, text) as HTMLButtonElement;
+    node.type = "button";
+    node.addEventListener("click", onClick);
+    return node;
+  };
+
+  // Projects.astro puts them on the pitch.
+  const lineup = (team: number[]) => {
+    if (desk) desk.dataset.team = JSON.stringify(team);
+    document.dispatchEvent(
+      new CustomEvent("matchday:lineup", { detail: { team } }),
+    );
+  };
+
+  const askMe = (what: string[]) =>
+    `Ask me about ${what.length > 1 ? "them" : "it"}.`;
+
+  const fit = () => {
+    if (!ad) return;
+    ad.style.height = "auto";
+    ad.style.height = `${Math.min(ad.scrollHeight + 2, 220)}px`;
+  };
+
+  // Writes the first lines of the contact form, unless the visitor has
+  // started one of their own.
+  let drafted = "";
+  const offer = ({ asks, team }: Report) => {
+    const message = document.querySelector<HTMLTextAreaElement>("#message");
+    if (message && (!message.value.trim() || message.value === drafted)) {
+      const wanted = listed(asks.slice(0, 6).map((a) => a.name));
+      const seen = listed(team.slice(0, 3).map((i) => names[i]));
+      drafted = `Hi Mohammed, we're looking for someone with ${wanted}.${seen ? ` Your work on ${seen} fits.` : ""}\n\n`;
+      message.value = drafted;
+    }
+    scrollToTarget("#contact");
+    setTimeout(
+      () =>
+        document
+          .querySelector<HTMLInputElement>("#firstName")
+          ?.focus({ preventScroll: true }),
+      900,
+    );
+  };
+
+  const CHIP = "rounded-md px-2.5 py-1.5 text-left";
+  const LINK =
+    "text-chalk underline decoration-chalk/40 underline-offset-4 hover:text-floodlight";
+
+  const render = (report: Report) => {
+    if (!paper) return;
+    const { asks, missing, team } = report;
+    paper.replaceChildren();
+    paper.hidden = false;
+    if (!asks.length) {
+      paper.append(
+        el(
+          "p",
+          "text-sm text-muted",
+          missing.length
+            ? `Nothing on this pitch shows ${listed(missing)} yet. ${askMe(missing)}`
+            : "I couldn't find a skill in there. Try a few words, like React, Python or computer vision.",
+        ),
+      );
+      return;
+    }
+
+    const total = asks.length + missing.length;
+    const head = el("p", "flex items-baseline gap-3");
+    head.append(
+      el(
+        "span",
+        "font-display text-4xl leading-none font-black text-floodlight",
+        `${asks.length}/${total}`,
+      ),
+      el(
+        "span",
+        "text-sm text-chalk",
+        team.length
+          ? `covered. First picks: ${listed(team.map((i) => names[i]))}.`
+          : "covered.",
+      ),
+    );
+
+    const list = el("ul", "mt-4 flex flex-wrap gap-2 font-mono text-xs");
+    asks.forEach(({ name, players, note }, i) => {
+      const item = el("li", "scout-ask");
+      item.style.setProperty("--i", `${i}`);
+      const proof = [
+        ...players.slice(0, 3).map((p) => `#${numbers[p]}`),
+        ...(players.length > 3 ? [`+${players.length - 3}`] : []),
+        ...(note ? [note] : []),
+      ].join(" ");
+      const chip = players.length
+        ? button(
+            `${CHIP} bg-floodlight/15 text-chalk hover:bg-floodlight/25`,
+            name,
+            () => lineup(players),
+          )
+        : el("span", `${CHIP} inline-block bg-floodlight/15 text-chalk`, name);
+      if (players.length)
+        chip.title = listed(players.map((p) => names[p]));
+      chip.append(el("span", "ml-2 text-floodlight", proof));
+      item.append(chip);
+      list.append(item);
+    });
+
+    paper.append(head, list);
+    if (missing.length)
+      paper.append(
+        el(
+          "p",
+          "mt-3 text-sm text-muted",
+          `Not on this pitch yet: ${listed(missing)}. ${askMe(missing)}`,
+        ),
+      );
+
+    const actions = el(
+      "div",
+      "mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs",
+    );
+    const copy = button(LINK, "Copy link to this line-up", async () => {
+      const link = lineupLink([...asks.map((a) => a.name), ...missing]);
+      try {
+        await navigator.clipboard.writeText(link);
+        copy.textContent = "Link copied";
+      } catch {
+        copy.replaceWith(el("span", "break-all text-chalk", link));
+      }
+    });
+    actions.append(
+      button(`${LINK} text-floodlight`, "Turn it into an offer →", () =>
+        offer(report),
+      ),
+      copy,
+      button(LINK, "Clear", () => {
+        if (ad) ad.value = "";
+        fit();
+        paper.hidden = true;
+        lineup([]);
+        ad?.focus({ preventScroll: true });
+      }),
+    );
+    paper.append(actions);
+  };
+
+  const pick = (text: string, show = true) => {
+    if (ad) ad.value = text;
+    fit();
+    const report = scout(text, dossier);
+    render(report);
+    lineup(report.team);
+    // The report at the top leaves room for the pitch below it.
+    if (show && paper) scrollToElement(paper);
+  };
+
+  if (desk && form && ad) {
+    ad.addEventListener("input", fit);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (ad.value.trim()) pick(ad.value);
+      else ad.focus();
+    });
+    // Enter picks the team; a pasted ad keeps its own line breaks.
+    ad.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+      e.preventDefault();
+      form.requestSubmit();
+    });
+    desk
+      .querySelectorAll<HTMLElement>("[data-scout-sample]")
+      .forEach((sample) =>
+        sample.addEventListener("click", () =>
+          pick(sample.textContent?.trim() ?? ""),
+        ),
+      );
+    // The VAR's `scout` command.
+    document.addEventListener("matchday:hire", (e) =>
+      pick((e as CustomEvent<{ text: string }>).detail.text),
+    );
+    // A shared link: the team is already out when the visitor gets here.
+    const shared = linkedTeam();
+    if (shared) {
+      pick(shared, false);
+      const title = desk.querySelector("[data-scout-title]");
+      if (title && greetedName())
+        title.textContent = `The line-up for ${greetedName()}`;
+      const invite = document.querySelector<HTMLElement>("[data-team-link]");
+      if (invite) {
+        invite.hidden = false;
+        // Their name is up already; keep the hero as tall as it was.
+        document
+          .querySelector<HTMLElement>("[data-tifo-form]")
+          ?.toggleAttribute("hidden", true);
+      }
+    }
+  }
+</script>
+
+<style>
+  .scout-desk {
+    background: linear-gradient(180deg, rgb(18 56 42 / 0.92), rgb(8 23 15 / 0.94));
+  }
+
+  :global(html:not(.js)) .scout-desk {
+    display: none;
+  }
+
+  .scout-report {
+    margin-top: 1.25rem;
+    border-top: 1px dashed rgb(232 239 233 / 0.15);
+    padding-top: 1.25rem;
+  }
+
+  .scout-report :global(.scout-ask) {
+    animation: ask-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation-delay: calc(var(--i) * 45ms);
+  }
+
+  @keyframes ask-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scout-report :global(.scout-ask) {
+      animation: none;
+    }
+  }
+</style>

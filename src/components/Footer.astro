@@ -10,7 +10,7 @@ const currentYear = new Date().getFullYear();
 const lastName = author.split(" ").slice(1).join(" ");
 ---
 
-<footer class="mt-10 w-full px-4 pt-10 pb-10 text-chalk sm:px-6">
+<footer id="full-time" class="mt-10 w-full px-4 pt-10 pb-10 text-chalk sm:px-6">
   <div
     class="full-time mx-auto max-w-3xl rounded-3xl px-6 py-8 text-center sm:px-10"
   >
@@ -80,6 +80,11 @@ const lastName = author.split(" ").slice(1).join(" ");
 </script>
 
 <style>
+  /* Room for the last shot: the whole ground from above. */
+  :global(html.stadium-on) footer {
+    padding-top: 52vh;
+  }
+
   .full-time {
     background: linear-gradient(180deg, #0f2a20, #08170f);
     box-shadow: inset 0 0 0 1px rgb(232 239 233 / 0.08);
