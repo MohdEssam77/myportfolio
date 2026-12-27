@@ -19,7 +19,7 @@ const links = ({ linkPreview, linkSource }: ProjectProps) =>
 
 <section id="projects" class="pt-[14svh]">
   <div class="wrap"><Painted text="Projects" /></div>
-  <World name="hive" stops={projects.length}>
+  <World name="track" stops={projects.length}>
     {
       projects.map((project) => (
         <li data-card data-scene={project.scene}>
@@ -52,7 +52,7 @@ const links = ({ linkPreview, linkSource }: ProjectProps) =>
     margin-bottom: 1.5rem;
   }
 
-  /* The real thing rises out of the pitch instead. */
+  /* The real thing is on the marble run instead. */
   :global(.run) .picture {
     display: none;
   }

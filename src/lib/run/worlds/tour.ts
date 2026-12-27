@@ -50,16 +50,16 @@ export const createTour = (section: HTMLElement) => {
     const i = Math.max(0, Math.min(last, Math.floor(v)));
     const f = clamp01(v - i);
     const moving = v > 0 && v < last;
-    const hop = (t: number) => clamp01((t - 0.24) / 0.56);
+    const hop = (t: number) => clamp01((t - time.roll[0]) / (time.roll[1] - time.roll[0]));
     return {
       /** 0 the page, 1 inside. */
       k: into < 1 ? into : 1 - out,
       leaving: out > 0,
       /** The camera's position, eased around every stop. */
-      u: into < 1 ? smooth(into) - 1 : out > 0 ? last + smooth(out) : moving ? i + 0.2 * f + 0.8 * ramp(f, 0.16, 0.86) : i,
+      u: into < 1 ? smooth(into) - 1 : out > 0 ? last + smooth(out) : moving ? i + 0.2 * f + 0.8 * ramp(f, time.roll[0] - 0.08, time.roll[1] + 0.06) : i,
       /** The ball's: it stands still at every stop. */
       leg: into < 1 ? into - 1 : out > 0 ? last + out : moving ? i + hop(f) : i,
-      words: Math.max(0, 1 - ramp(Math.abs(v - Math.max(0, Math.min(last, Math.round(v)))), 0.29, 0.43)),
+      words: Math.max(0, 1 - ramp(Math.abs(v - Math.max(0, Math.min(last, Math.round(v)))), ...time.words)),
     };
   };
 
@@ -68,13 +68,13 @@ export const createTour = (section: HTMLElement) => {
     const v = raw(s);
     cards.forEach((c, i) => {
       const d = v - i;
-      const shown = 1 - ramp(Math.abs(d), 0.29, 0.43);
+      const shown = 1 - ramp(Math.abs(d), ...time.words);
       const key = shown <= 0 ? 0 : shown + d;
       if (key === c.shown) return;
       c.shown = key;
       c.el.style.opacity = `${shown}`;
       c.el.toggleAttribute("data-on", shown > 0.5);
-      c.inner.style.transform = shown > 0 ? `translateY(${(-c.extra * ramp(d, 0.02, 0.29) - Math.sign(d) * (1 - shown) * 44).toFixed(1)}px)` : "";
+      c.inner.style.transform = shown > 0 ? `translateY(${(-c.extra * ramp(d, 0.02, time.words[0]) - Math.sign(d) * (1 - shown) * 44).toFixed(1)}px)` : "";
     });
   };
 

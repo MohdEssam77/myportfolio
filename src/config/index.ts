@@ -76,7 +76,7 @@ export const SITE_CONTENT: SiteContent = {
       linkPreview: "https://mohdessam77.github.io/abdoh_the_assistant/",
       linkSource: "https://github.com/MohdEssam77/abdoh_the_assistant",
       image: "/project-abdoh.webp",
-      scene: "mic",
+      scene: "voice",
       tech: ["Python", "JavaScript", "Claude", "Speech recognition", "ONNX Runtime", "MCP", "GitHub Actions"],
     },
     {
@@ -85,7 +85,7 @@ export const SITE_CONTENT: SiteContent = {
       linkPreview: "https://mohdessam77.github.io/abdoh_the_assistant/codoh/",
       linkSource: "https://github.com/MohdEssam77/abdoh_the_assistant",
       image: "/project-codoh.webp",
-      scene: "agents",
+      scene: "team",
       tech: ["Python", "JavaScript", "Claude", "LLM agents", "OpenRouter"],
     },
     {
@@ -94,7 +94,7 @@ export const SITE_CONTENT: SiteContent = {
       linkPreview: "https://metalpulse-production-941e.up.railway.app/",
       linkSource: "https://github.com/MohdEssam77/MetalPulse",
       image: "/project-metalpulse.webp",
-      scene: "ingots",
+      scene: "market",
       tech: ["TypeScript", "React", "Node.js", "Supabase", "PostgreSQL", "Gemini", "Tailwind CSS", "Docker"],
     },
     {
@@ -103,7 +103,7 @@ export const SITE_CONTENT: SiteContent = {
       linkPreview: "https://inkedin-gamma.vercel.app/",
       linkSource: "https://github.com/MohdEssam77/Inkedin",
       image: "/project-inkedin.webp",
-      scene: "pen",
+      scene: "post",
       tech: ["TypeScript", "React", "Tailwind CSS", "Framer Motion", "Gemini"],
     },
     {
@@ -112,7 +112,7 @@ export const SITE_CONTENT: SiteContent = {
       linkPreview: "https://innosuisse-startupticker-dp5myu4aawkhwuopq74ev9.streamlit.app/",
       linkSource: "https://github.com/MohdEssam77/innosuisse-startupticker",
       image: "/project-swissinsight.webp",
-      scene: "cross",
+      scene: "alps",
       tech: ["Python", "SPARQL", "Knowledge graphs", "Gemini", "Streamlit", "Web scraping"],
     },
     {
@@ -120,7 +120,7 @@ export const SITE_CONTENT: SiteContent = {
       summary: "Optimizing Neumarkt's bus network through data-driven performance and mathematical modeling.",
       linkSource: "https://github.com/MohdEssam77/DreamTransport",
       image: "/project-dreamtransport.webp",
-      scene: "bus",
+      scene: "town",
       tech: ["Python", "Pandas", "SQLite", "Route optimisation", "Jupyter"],
     },
     {
@@ -128,7 +128,7 @@ export const SITE_CONTENT: SiteContent = {
       summary: "Used YOLOv11 and Gemini API to analyze construction blueprints, reducing analysis time by 90%",
       linkSource: "https://github.com/MohdEssam77/Klebl-AI",
       image: "/project-kleblai.webp",
-      scene: "frame",
+      scene: "site",
       tech: ["Python", "YOLOv11", "Computer vision", "Gemini"],
     },
     {
@@ -136,7 +136,7 @@ export const SITE_CONTENT: SiteContent = {
       summary: "AI assistant capable of code execution, file operations, browsing, and searches.",
       linkSource: "https://github.com/MohdEssam77/UdS_Operator",
       image: "/project-udsop.webp",
-      scene: "windows",
+      scene: "juggler",
       tech: ["Python", "LLM agents", "Browser automation", "Tkinter"],
     },
     {
@@ -152,7 +152,7 @@ export const SITE_CONTENT: SiteContent = {
       summary: "Wordle is a game similar to Mastermind. The goal is to guess a word in as few attempts as possible. It also supports Quantum Wordle (putting a quantum twist on the game).",
       linkSource: "https://github.com/MohdEssam77/Q-Wordle",
       image: "/project-qwordle.webp",
-      scene: "tiles",
+      scene: "quantum",
       tech: ["C", "Python", "Make"],
     }
   ],

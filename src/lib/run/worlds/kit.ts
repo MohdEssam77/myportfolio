@@ -2,12 +2,14 @@
 // Models are built standing up (y is up, z points at the viewer).
 import {
   BoxGeometry,
+  BufferGeometry,
   CanvasTexture,
   CapsuleGeometry,
   CatmullRomCurve3,
   CylinderGeometry,
   DoubleSide,
   ExtrudeGeometry,
+  Float32BufferAttribute,
   Group,
   LatheGeometry,
   Mesh,
@@ -19,7 +21,6 @@ import {
   TubeGeometry,
   Vector2,
   Vector3,
-  type BufferGeometry,
   type Material,
   type MeshPhysicalMaterialParameters,
   type Object3D,
@@ -32,9 +33,8 @@ export type Three = [number, number, number];
 export interface Fade {
   /** 1: the ground is the page itself. */
   uFlat: { value: number };
-  /** View distance at which things start and finish fading. */
-  uNear: { value: number };
-  uFar: { value: number };
+  /** The world is only seen through a round hole: centre and radius in pixels. */
+  uHole: { value: [number, number, number] };
   /** Screen edge kept free for words: xy a point, zw the direction (in pixels). */
   uWords: { value: [number, number, number, number] };
   /** What is behind the words: nothing (the page), or a colour. */
@@ -42,22 +42,21 @@ export interface Fade {
 }
 export const createFade = (): Fade => ({
   uFlat: { value: 1 },
-  uNear: { value: 1e4 },
-  uFar: { value: 2e4 },
+  uHole: { value: [0, 0, 1e5] },
   uWords: { value: [0, 0, 0, 0] },
   uBack: { value: [0, 0, 0, 0] },
 });
 
-/** Lets a material dissolve into the page instead of ending in fog. */
+/** Lets a material dissolve into the page. */
 export const dissolve = <T extends Material>(material: T, fade: Fade, ground = false): T => {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, fade);
     shader.fragmentShader = shader.fragmentShader
-      .replace("void main() {", "uniform float uFlat, uNear, uFar; uniform vec4 uWords, uBack;\nvoid main() {")
+      .replace("void main() {", "uniform float uFlat; uniform vec3 uHole; uniform vec4 uWords, uBack;\nvoid main() {")
       .replace(
         "#include <dithering_fragment>",
         `#include <dithering_fragment>
-        float gone = smoothstep(uNear, uFar, length(vViewPosition));
+        float gone = smoothstep(uHole.z - 1., uHole.z + 1., distance(gl_FragCoord.xy, uHole.xy));
         gone = max(gone, ${ground ? "uFlat" : "0."});
         gl_FragColor *= 1. - gone;
         if (uWords.z != 0. || uWords.w != 0.) gl_FragColor = mix(gl_FragColor, uBack, smoothstep(0., 1., dot(gl_FragCoord.xy - uWords.xy, uWords.zw)));`,
@@ -195,4 +194,33 @@ export const tree = (p: Object3D, k: Kit, at: Three, size = 1) => {
   put(g, cyl(0.06, 0.08, 0.5, 12), k.wood, [0, 0.2, 0]);
   put(g, lathe([[0, 0], [0.44, 0.02], [0.48, 0.1], [0.3, 0.6], [0.09, 1.12], [0, 1.16]], 28), k.green, [0, 0.34, 0]);
   return g;
+};
+
+const frond = (len: number, droop: number, wide: number) => {
+  const n = 18;
+  const pos: number[] = [];
+  const pt = (t: number): Three => [len * t, 0.55 * Math.sin(t * Math.PI * 0.62) - droop * t * t, 0];
+  for (let i = 1; i < n; i++) {
+    const t = i / n;
+    const [p, q] = [pt(t), pt(Math.min(1, t + 0.045))];
+    const l = wide * Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.14)) ** 0.7;
+    for (const s of [-1, 1]) pos.push(...p, ...q, p[0] + l * 0.55, p[1] - l * 0.34, s * l);
+  }
+  const g = new BufferGeometry();
+  g.setAttribute("position", new Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return { g, rib: Array.from({ length: 9 }, (_, i) => pt(i / 8)) };
+};
+export const palm = (p: Object3D, k: Kit, size = 1) => {
+  const crown = group(p, [0, 0, 0], [0, 0, 0], size);
+  const leaves = Array.from({ length: 9 }, (_, i) => {
+    const f = group(crown, [0, 0.05, 0], [0, (i / 9) * Math.PI * 2 + 0.1, 0]);
+    const { g, rib } = frond(1.55 + (i % 3) * 0.1, 0.85 + (i % 2) * 0.25, 0.36);
+    put(f, g, k.leaf);
+    put(f, tube(rib, 0.024, 16, false, 6), k.green);
+    return f;
+  });
+  put(crown, orb(0.18, 18), k.wood);
+  for (const [x, y, z] of [[0.17, -0.12, 0.15], [-0.15, -0.16, 0.16], [0.02, -0.25, 0.2]] as Three[]) put(crown, orb(0.12, 16), k.gold, [x, y, z]);
+  return { crown, leaves };
 };

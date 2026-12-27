@@ -47,8 +47,8 @@ export interface ProjectProps {
   tech?: string[];
   linkPreview?: string;
   linkSource?: string;
-  /** What rises out of the pitch. Without one: a board with the image. */
-  scene?: "mic" | "agents" | "ingots" | "pen" | "cross" | "bus" | "frame" | "windows" | "oasis" | "tiles";
+  /** Its machine on the marble run. Without one: a board with the image. */
+  scene?: "voice" | "team" | "market" | "post" | "alps" | "town" | "site" | "juggler" | "oasis" | "quantum";
 }
 
 export interface HackathonProps {

@@ -39,7 +39,7 @@ const length = screens(name, stops);
     gap: 10svh;
   }
 
-  html:not(.run) .hive .stops {
+  html:not(.run) .track .stops {
     display: grid;
     gap: 4rem 2rem;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
@@ -75,9 +75,13 @@ const length = screens(name, stops);
     pointer-events: auto;
   }
 
-  .run .hive [data-card]:nth-child(even) {
-    left: auto;
-    right: var(--side);
+  /* Dark words in the light worlds. */
+  .run .world [data-ink] {
+    color: var(--color-ink);
+  }
+
+  .run .world [data-ink] .link {
+    text-decoration-color: currentColor;
   }
 
   /* Too long for the screen: it scrolls past, softly. */
@@ -86,8 +90,7 @@ const length = screens(name, stops);
   }
 
   @media (max-aspect-ratio: 4/5) {
-    .run .world [data-card],
-    .run .hive [data-card]:nth-child(even) {
+    .run .world [data-card] {
       top: 55svh;
       bottom: 0.75rem;
       left: var(--side);

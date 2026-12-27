@@ -37,6 +37,8 @@ export interface World {
   /** The visit is over. */
   leave(): void;
   clear(m: Move): { color: string; alpha: number };
+  /** Stops whose words need dark ink. */
+  ink?: boolean[];
   /** What starts hidden, stop by stop, for warming up. */
   all: Object3D[][];
 }

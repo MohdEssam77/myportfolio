@@ -101,7 +101,7 @@ export const startRun = (canvas: HTMLCanvasElement) => {
     };
 
     tours.forEach((t) => t.measure(route));
-    const last = tours.find((t) => t.name === "hive")?.ends();
+    const last = tours.find((t) => t.name === "track")?.ends();
     const close = document.querySelector("[data-close]");
     // At the top of the jump that leaves the last project.
     shell.setLayout(last ? last.out + (last.leave - last.out) * 0.4 : Infinity, close ? box(close).y - H * 0.55 : Infinity);
@@ -446,7 +446,7 @@ export const startRun = (canvas: HTMLCanvasElement) => {
     for (const [i, tour] of tours.entries()) {
       await pause();
       if (gone) return;
-      const world = buildWorld(tour.name, worldEls[i], scene.environment!);
+      const world = buildWorld(tour.name, worldEls[i], tour.name === "track" ? surroundings(renderer, true) : scene.environment!);
       // The ball looks different in this light, so it is prepared as well.
       const guest = shell.group.clone();
       guest.traverse((o) => (o.visible = true));

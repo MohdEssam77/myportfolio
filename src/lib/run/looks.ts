@@ -22,8 +22,9 @@ import {
 const INK = "#0d1511";
 export const GOLD = "#ffc93c";
 
-/** What the ball reflects: open sky above, grass below and a low sun. */
-export const surroundings = (renderer: WebGLRenderer, warm = false) => {
+/** What the ball reflects: open sky above, grass (or a
+ * pale studio floor) below and a low sun. */
+export const surroundings = (renderer: WebGLRenderer, studio = false) => {
   const scene = new Scene();
   scene.add(
     new Mesh(
@@ -32,8 +33,8 @@ export const surroundings = (renderer: WebGLRenderer, warm = false) => {
         side: BackSide,
         vertexShader: "varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
         fragmentShader: `varying vec3 p; void main(){
-          vec3 sky = ${warm ? "mix(vec3(.75,.62,.42), vec3(1.25,1.2,1.1), smoothstep(-.1, .7, p.z))" : "mix(vec3(.62,.72,.7), vec3(.9,.96,1.), smoothstep(0., .8, p.z))"};
-          vec3 grass = ${warm ? "vec3(.2,.2,.08)" : "vec3(.0,.16,.07)"};
+          vec3 sky = mix(${studio ? "vec3(.86,.85,.84)" : "vec3(.62,.72,.7)"}, vec3(.9,.96,1.), smoothstep(0., .8, p.z));
+          vec3 grass = ${studio ? "vec3(.4,.38,.36)" : "vec3(.0,.16,.07)"};
           gl_FragColor = vec4(mix(grass, sky, smoothstep(-.12, .12, p.z)), 1.);
         }`,
       }),
