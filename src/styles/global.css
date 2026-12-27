@@ -95,13 +95,6 @@ body {
   }
 }
 
-/* A leather panel, seen flat: a hexagon with slightly rounded corners. */
-.panel {
-  --hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 173.2'%3E%3Cpath d='M54 0h92q5 0 7.500 4.300l44 78q2.500 4.300 0 8.600l-44 78q-2.500 4.300-7.500 4.300H54q-5 0-7.500-4.300l-44-78q-2.500-4.300 0-8.600l44-78Q49 0 54 0z'/%3E%3C/svg%3E");
-  aspect-ratio: 200 / 173.2;
-  mask: var(--hex) center / 100% 100% no-repeat;
-}
-
 .link {
   text-decoration: underline;
   text-decoration-thickness: 2px;
