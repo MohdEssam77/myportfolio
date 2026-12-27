@@ -45,15 +45,10 @@ const { name, summary, shirtNumber } = Astro.props;
 
   /* On very wide screens the name keeps enough grass around it for the ball. */
   .name {
-    container-type: inline-size;
     position: relative;
     width: 100%;
     max-width: 185svh;
     margin-inline: auto;
-  }
-
-  .name :global(.painted) {
-    --inset: 0px;
   }
 
   .turf {

@@ -16,6 +16,7 @@ const Tag = as;
 const lines: string[] = text.toUpperCase().split(/\s+/);
 ---
 
+<div class="painted-space">
 <Tag class:list={["painted", className]} data-painted>
   <span class="sr-only">{text}</span>
   {
@@ -28,3 +29,4 @@ const lines: string[] = text.toUpperCase().split(/\s+/);
     ))
   }
 </Tag>
+</div>

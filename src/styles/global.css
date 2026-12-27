@@ -29,14 +29,11 @@ body {
   line-height: 1.6;
 }
 
-/* Widths below are measured against this, not the window, so a scrollbar
-   doesn't push the painted words off the pitch. */
 .run .field {
   background: var(--mown);
 }
 
 .field {
-  container-type: inline-size;
   overflow-x: clip;
   position: relative;
 }
@@ -54,9 +51,16 @@ body {
   size-adjust: 66%;
 }
 
+/* Words are measured against the space they have, not the window, so a
+   scrollbar doesn't push them off the pitch. Only here: some browsers put a
+   container in a layer of its own, and the words of a whole page inside one
+   could never come in front of the ball. */
+.painted-space {
+  container-type: inline-size;
+}
+
 .painted {
   font-family: "Archivo Variable", "Painted Fallback", sans-serif;
-  --inset: calc(2 * var(--side));
   display: grid;
   gap: calc(100cqw * 0.024);
   font-weight: 900;
@@ -68,7 +72,7 @@ body {
 .painted .line {
   display: block;
   white-space: nowrap;
-  font-size: calc((100cqw - var(--inset)) * var(--fs-n));
+  font-size: calc(100cqw * var(--fs-n));
   font-stretch: var(--wd-n);
   line-height: 0.6875;
 }
@@ -79,14 +83,14 @@ body {
 
 @media (max-aspect-ratio: 4/5) {
   .painted .line {
-    font-size: calc((100cqw - var(--inset)) * var(--fs-t));
+    font-size: calc(100cqw * var(--fs-t));
     font-stretch: var(--wd-t);
   }
 }
 
 @media (min-aspect-ratio: 19/10) {
   .painted .line {
-    font-size: calc((100cqw - var(--inset)) * var(--fs-w));
+    font-size: calc(100cqw * var(--fs-w));
     font-stretch: var(--wd-w);
   }
 }
