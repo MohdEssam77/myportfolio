@@ -397,9 +397,11 @@ export const startRun = (canvas: HTMLCanvasElement) => {
       abroad?.leave();
       abroad = world;
       root.classList.add("abroad");
+      root.dataset.world = tour.name;
       world.scene.add(shell.group, cast, contact);
     }
     world.update(move);
+    root.toggleAttribute("data-ink", !!world.ink?.[Math.round(move.leg)]);
     const R = world.ballRadius;
     if (!arriving) {
       const [dx, dy] = [move.roll.x - rolled.x, move.roll.y - rolled.y];
@@ -433,6 +435,8 @@ export const startRun = (canvas: HTMLCanvasElement) => {
     abroad?.leave();
     abroad = null;
     root.classList.remove("abroad");
+    delete root.dataset.world;
+    root.removeAttribute("data-ink");
     floor.add(shell.group, cast, contact);
     renderer.setClearColor(0, 0);
     prev.set(NaN, NaN);
