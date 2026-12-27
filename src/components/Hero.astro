@@ -4,10 +4,10 @@ import Painted from "./Painted.astro";
 
 type Props = HeroProps;
 
-const { name, summary, player } = Astro.props;
+const { name, summary, shirtNumber } = Astro.props;
 ---
 
-<section id="hero" class="hero" data-pin="kickoff" data-number={player.number} aria-label="Introduction">
+<section id="hero" class="hero" data-pin="kickoff" data-number={shirtNumber} aria-label="Introduction">
   <div class="pin" data-pin-inner>
     <div class="ground is-tilted" data-ground>
       <div class="turf" aria-hidden="true"></div>
@@ -20,11 +20,6 @@ const { name, summary, player } = Astro.props;
     </div>
     <div class="note wrap" data-note>
       <p class="max-w-[34ch] text-lg leading-snug font-semibold text-pretty md:text-xl">{summary}</p>
-      <p class="text-lg leading-snug font-semibold md:text-xl lg:text-right">
-        {player.position} at {player.club}, number {player.number}.
-        <br />
-        <span class="hint">Scroll to kick off.</span>
-      </p>
     </div>
   </div>
 </section>
@@ -132,32 +127,15 @@ const { name, summary, player } = Astro.props;
   .note {
     position: absolute;
     inset: auto 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: 1rem 3rem;
     padding-bottom: clamp(1.25rem, 3.5svh, 2.5rem);
   }
 
-  /* Phones on their side: one column on each side of the ball. */
+  /* Phones on their side: the words stay left of the ball. */
   @media (min-aspect-ratio: 4/3) and (max-height: 30rem) {
-    .note {
-      flex-wrap: nowrap;
-    }
-
     .note p {
       max-width: 34vw;
       font-size: 0.875rem;
     }
-  }
-
-  .hint {
-    display: none;
-  }
-
-  :global(.run) .hint {
-    display: inline;
   }
 
   /* With the ball rolling, the hero is a camera move: it starts low on the

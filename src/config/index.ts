@@ -29,7 +29,7 @@ export const SITE_CONTENT: SiteContent = {
       "Computer science student at Universität des Saarlandes and a fullstack developer at PersonalClientCare (PCC).",
     email: "mohammedhalboub23@gmail.com",
     phone: "+49 176 74522561",
-    player: { number: 17, position: "Left wing", club: "SV Saar 05" },
+    shirtNumber: 17,
   },
   experience: [
     {

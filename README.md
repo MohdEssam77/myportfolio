@@ -66,7 +66,7 @@ hackathons: [
 - Put pictures in `src/assets/content/` and refer to them as `"/name.png"`. They are resized at build time.
 - To play a GIF as video, add `public/media/<name>.webm`, `.mp4` and a `.webp` still, and list the name in `src/lib/media.ts`.
 - The resume is the PDF named in `SITE_CONFIG.resume`.
-- Shirt number, position and club are in `hero.player`. The number is also printed on the ball.
+- The number printed on the ball is `hero.shirtNumber`.
 
 ## Run it
 

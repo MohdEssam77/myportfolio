@@ -25,7 +25,8 @@ export interface HeroProps {
   summary: string;
   email: string;
   phone?: string;
-  player: { number: number; position: string; club: string };
+  /** Printed on the ball. */
+  shirtNumber: number;
 }
 
 export interface ExperienceProps {
